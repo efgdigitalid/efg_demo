@@ -1,0 +1,24 @@
+PAKET DEMO PENAWARAN — aman, tidak menyentuh Google Sheet Anda
+===============================================================
+Isi folder ini berdiri sendiri. Tidak ada alamat Apps Script/Google Sheet di dalamnya.
+Data contoh dibuat di browser pengunjung dan disimpan di localStorage mereka.
+
+CARA PASANG (repo BARU, jangan di repo efg-salesman / efg-supervisor):
+1. Buat repo GitHub baru, mis. "efg-demo". Upload SEMUA file di folder ini.
+2. Settings > Pages > Branch main > folder root > Save.
+3. Link yang dibagikan: https://USERNAME.github.io/efg-demo/
+
+YANG WAJIB ANDA GANTI
+- qris.png  -> timpa dengan gambar QRIS Anda (nama file tetap qris.png).
+- gate.js baris atas: NOMINAL (tampilan nominal), WA_NOMOR (nomor WA Anda, format 628xxxx; boleh kosong).
+
+KODE AKSES
+- Bawaan: NGOPI2026. Setelah calon pembeli sawer & kirim bukti, Anda berikan kode ini.
+- Ganti kode: buka https://emn178.github.io/online-tools/sha256.html , ketik kode baru, salin hasil SHA-256
+  lalu tempel ke KODE_HASH di gate.js. (Kode ditulis HURUF BESAR saat dicek.)
+
+PENTING (jujur soal batasannya)
+- Pembayaran QRIS TIDAK bisa diverifikasi otomatis oleh halaman statis. Alurnya: mereka bayar -> kirim bukti -> Anda kirim kode.
+- Orang yang paham teknis bisa membuka kodenya dan melewati gerbang. Untuk demo/penawaran ini cukup,
+  tapi untuk perlindungan penuh (verifikasi bayar otomatis) perlu layanan seperti Saweria/Trakteer/Midtrans + server.
+- Password demo supervisor: demo123 | PIN semua salesman demo: 123456.

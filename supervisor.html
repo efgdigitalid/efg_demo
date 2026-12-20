@@ -1,0 +1,3307 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<script src="gate.js"></script>
+<script src="demo-backend.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Supervisor — EFG Digital</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#f5f6fa;--card:#ffffff;--card2:#f1f3f5;--border:#e0e0e0;
+  --accent:#3b82f6;--green:#22c55e;--orange:#f59e0b;--red:#ef4444;
+  --yellow:#fbbf24;--text:#1a1a2e;--muted:#6c757d;--muted2:#adb5bd;
+  --font:'Plus Jakarta Sans',sans-serif;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:16px;font-weight:500;min-height:100vh}
+
+/* LOGIN */
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;
+  padding:20px;background:radial-gradient(ellipse at 50% 20%,#1e2335 0%,var(--bg) 65%)}
+.login-box{background:var(--card);border:1px solid var(--border);border-radius:20px;
+  padding:36px 28px;width:100%;max-width:340px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.login-logo{width:52px;height:52px;border-radius:14px;
+  background:linear-gradient(135deg,#3b82f6,#6366f1);
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;font-weight:800;color:#fff;margin-bottom:20px}
+.login-box h1{font-size:22px;font-weight:800;margin-bottom:4px}
+.login-box .sub{font-size:12px;color:var(--muted2);margin-bottom:28px}
+.login-box label{display:block;font-size:10px;font-weight:700;letter-spacing:1.5px;
+  color:var(--muted2);text-transform:uppercase;margin-bottom:8px}
+.login-box input{width:100%;background:var(--bg);border:1.5px solid var(--border);
+  border-radius:10px;padding:13px 15px;color:var(--text);font-family:var(--font);
+  font-size:14px;outline:none;letter-spacing:2px;margin-bottom:14px;transition:border-color .15s}
+.login-box input:focus{border-color:var(--accent)}
+.btn-login{width:100%;padding:14px;background:var(--accent);color:#fff;border:none;
+  border-radius:10px;font-family:var(--font);font-size:13px;font-weight:700;cursor:pointer;transition:all .2s}
+.btn-login:hover{opacity:.9;transform:translateY(-1px)}
+.login-err{font-size:12px;color:var(--red);text-align:center;margin-top:12px;display:none}
+.login-err.show{display:block}
+
+/* TOPBAR */
+.topbar{background:var(--card);border-bottom:1px solid var(--border);padding:12px 18px;
+  display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:50}
+.logo{width:36px;height:36px;border-radius:10px;
+  background:linear-gradient(135deg,#3b82f6,#6366f1);
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:800;color:#fff;flex-shrink:0}
+.topbar h1{font-size:13px;font-weight:700}
+.topbar p{font-size:10px;color:var(--muted2);margin-top:1px}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.badge-sup{font-size:10px;font-weight:700;letter-spacing:1px;
+  border:1.5px solid var(--accent);color:var(--accent);
+  padding:4px 10px;border-radius:7px;text-transform:uppercase}
+.btn-out{font-size:11px;font-weight:600;color:var(--muted2);
+  border:1px solid var(--border);padding:6px 12px;border-radius:8px;
+  background:transparent;cursor:pointer;font-family:var(--font);transition:all .15s}
+.btn-out:hover{color:var(--red);border-color:var(--red)}
+
+.main{padding:14px;max-width:520px;margin:0 auto;padding-bottom:40px}
+
+/* TABS */
+.tabs{display:flex;gap:4px;background:var(--card);border:1px solid var(--border);
+  border-radius:12px;padding:4px;margin-bottom:16px}
+.tab{flex:1;padding:9px 4px;background:transparent;border:none;border-radius:9px;
+  font-family:var(--font);font-size:10px;font-weight:700;color:var(--muted2);
+  cursor:pointer;letter-spacing:.3px;transition:all .2s;white-space:nowrap}
+.tab.on{background:var(--accent);color:#fff}
+
+/* VIEW SELECTOR */
+.view-row{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.view-btn{padding:7px 12px;background:var(--card2);border:1.5px solid var(--border);
+  border-radius:8px;font-family:var(--font);font-size:10px;font-weight:700;
+  color:var(--muted2);cursor:pointer;letter-spacing:.5px;transition:all .15s;white-space:nowrap}
+.view-btn.on{background:rgba(59,130,246,.12);border-color:var(--accent);color:var(--accent)}
+
+/* FILTER BAR */
+.filter-bar{display:flex;gap:8px;margin-bottom:12px;align-items:stretch}
+.fbar-field{flex:1;background:var(--card);border:1.5px solid var(--border);
+  border-radius:9px;padding:9px 12px;display:flex;align-items:center;gap:8px}
+.fbar-field label{font-size:10px;color:var(--muted2);white-space:nowrap;font-weight:600}
+.fbar-field input[type="date"],.fbar-field select{
+  flex:1;background:transparent;border:none;outline:none;
+  color:var(--text);font-family:var(--font);font-size:12px;font-weight:600;min-width:0}
+.fbar-field select option{background:var(--card2)}
+.fbar-field input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.5);cursor:pointer}
+.btn-load{padding:10px 16px;background:var(--accent);color:#fff;border:none;
+  border-radius:9px;font-family:var(--font);font-size:11px;font-weight:700;
+  cursor:pointer;flex-shrink:0;transition:all .2s}
+.btn-load:hover{opacity:.9}
+
+/* SECTION TITLE */
+.stitle{font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted2);
+  text-transform:uppercase;display:flex;align-items:center;gap:8px;margin-bottom:10px;margin-top:16px}
+.stitle::after{content:'';flex:1;height:1px;background:var(--border)}
+.stitle .dot{width:6px;height:6px;background:var(--accent);border-radius:50%;
+  animation:blink 2s infinite;flex-shrink:0}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* STATUS CHIPS (ringkasan siapa sudah lapor) */
+.status-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.sch{display:flex;align-items:center;gap:5px;padding:5px 10px;
+  border-radius:8px;background:var(--card);border:1px solid var(--border)}
+.sch.done{border-color:rgba(34,197,94,.3);background:rgba(34,197,94,.06)}
+.sch.done .sk{color:var(--green)}
+.sch.miss{border-color:var(--border)}
+.sch.miss .sk{color:var(--muted)}
+.sch .sk{font-size:11px;font-weight:800;letter-spacing:.5px}
+.sch .si{width:6px;height:6px;border-radius:50%;background:var(--border)}
+.sch.done .si{background:var(--green)}
+
+/* SALESMAN LIST (by day) */
+.sm-list{display:flex;flex-direction:column;gap:0}
+.sm-item{background:var(--card);border:1px solid var(--border);border-radius:12px;
+  margin-bottom:8px;overflow:hidden}
+.sm-item-head{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;transition:background .15s}
+.sm-item-head:hover{background:var(--card2)}
+.sm-kode{font-size:13px;font-weight:800;color:var(--accent);flex:0 0 44px;letter-spacing:.5px}
+.sm-name{font-size:12px;color:var(--muted2);flex:1}
+.sm-sales{font-size:12px;font-weight:700;color:var(--text);flex-shrink:0;margin-right:6px}
+.sm-valid{font-size:11px;font-weight:700}
+.sm-valid.y{color:var(--green)}
+.sm-valid.n{color:var(--muted)}
+.sm-valid.rev{color:var(--red)}
+.sm-chev{font-size:10px;color:var(--muted2);transition:transform .2s;flex-shrink:0;margin-left:4px}
+.sm-chev.open{transform:rotate(180deg)}
+
+.sm-detail{max-height:0;overflow:hidden;transition:max-height .3s ease}
+.sm-detail.open{max-height:800px}
+.sm-detail-inner{padding:12px 14px;border-top:1px solid var(--border);background:var(--card2)}
+
+.dsec-title{font-size:9px;font-weight:800;letter-spacing:2px;color:var(--orange);
+  text-transform:uppercase;margin-bottom:7px;margin-top:12px}
+.dsec-title:first-child{margin-top:0}
+.drow{display:flex;justify-content:space-between;padding:4px 0;
+  border-bottom:1px dashed var(--border);font-size:12px}
+.drow:last-child{border-bottom:none}
+.dk{color:var(--muted2)}
+.dv{font-weight:600;font-size:11px;text-align:right;max-width:55%}
+.dv.hi{color:var(--orange)}
+.dv.ok{color:var(--green)}
+.dv.bad{color:var(--red)}
+
+/* MTD TABLE */
+.mtd-table{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.mtd-thead{background:var(--card2);display:grid;gap:0;border-bottom:1px solid var(--border);padding:9px 12px}
+.mtd-row{display:grid;padding:10px 12px;border-bottom:1px dashed var(--border);align-items:center}
+.mtd-row:last-child{border-bottom:none}
+.mtd-row:hover{background:var(--card2)}
+.mtd-cell{font-size:11px;font-weight:600}
+.mtd-cell.hdr{color:var(--muted2);font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+.mtd-cell.kode{color:var(--accent);font-weight:800}
+.mtd-cell.num{text-align:right;font-family:'Courier New',monospace}
+.mtd-cell.pct{text-align:center;font-size:10px}
+.pct-bar{height:3px;border-radius:2px;background:var(--border);margin-top:3px}
+.pct-fill{height:100%;border-radius:2px;background:var(--green);max-width:100%}
+
+/* REKAP TOTAL CARD */
+.rekap-card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:14px}
+.rekap-hd{background:var(--card2);padding:12px 16px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:8px}
+.rekap-hd h3{font-size:14px;font-weight:800}
+.total-block{padding:14px 16px 10px;display:flex;justify-content:space-between;align-items:flex-end}
+.total-lbl{font-size:13px;font-weight:700;color:var(--green);line-height:1.4}
+.total-sub{font-size:11px;color:var(--muted2);margin-top:2px}
+.total-num{font-size:20px;font-weight:800;color:var(--green);text-align:right}
+.divider{height:1px;background:var(--border);margin:0 16px}
+.rrow{display:flex;justify-content:space-between;align-items:center;
+  padding:10px 16px;border-bottom:1px solid var(--border)}
+.rrow:last-child{border-bottom:none}
+.rk{font-size:12px;color:var(--muted2)}
+.rk.ind{padding-left:14px;font-size:11px;color:var(--muted)}
+.rv{font-size:12px;font-weight:700}
+.rv.dim{color:var(--muted2)}
+
+.status-banner{margin:12px 16px;padding:12px 14px;border-radius:10px;
+  display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700}
+.status-banner.ok{background:rgba(34,197,94,.08);border:1.5px solid rgba(34,197,94,.2);color:var(--green)}
+.status-banner.warn{background:rgba(245,158,11,.08);border:1.5px solid rgba(245,158,11,.2);color:var(--orange)}
+.btn-wa{width:calc(100%-32px);margin:0 16px 14px;padding:13px;
+  background:linear-gradient(135deg,#1a7f37,#22c55e);color:#fff;border:none;
+  border-radius:10px;font-family:var(--font);font-size:12px;font-weight:700;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;
+  transition:all .2s;width:calc(100% - 32px)}
+.btn-wa:hover{opacity:.9}
+
+/* WA PREVIEW */
+.wa-prev{background:var(--card2);border:1px solid var(--border);border-radius:12px;margin-bottom:14px;overflow:hidden}
+.wa-prev-hd{display:flex;justify-content:space-between;align-items:center;
+  padding:10px 14px;border-bottom:1px solid var(--border)}
+.wa-prev-hd span{font-size:11px;font-weight:600;color:var(--muted2)}
+.btn-copy{padding:6px 14px;background:var(--card);border:1px solid var(--border);
+  border-radius:7px;font-family:var(--font);font-size:10px;font-weight:700;
+  color:var(--text);cursor:pointer;transition:all .15s}
+.btn-copy:hover{border-color:var(--green);color:var(--green)}
+.wa-text{padding:14px;font-family:'Courier New',monospace;font-size:11px;
+  line-height:1.9;white-space:pre-wrap;word-break:break-word;
+  max-height:380px;overflow-y:auto;color:var(--text)}
+
+/* SIKLUS */
+.siklus-act{background:rgba(34,197,94,.07);border:1px solid rgba(34,197,94,.2);
+  border-radius:12px;padding:12px 16px;margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.pdot{width:9px;height:9px;background:var(--green);border-radius:50%;flex-shrink:0;
+  animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.4)}50%{box-shadow:0 0 0 7px rgba(34,197,94,0)}}
+.fcard{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:15px;margin-bottom:14px}
+.fcard h3{font-size:13px;font-weight:700;margin-bottom:13px}
+.fld{margin-bottom:11px}
+.fld label{display:block;font-size:9px;font-weight:700;letter-spacing:1.5px;
+  color:var(--muted2);text-transform:uppercase;margin-bottom:6px}
+.fld input{width:100%;background:var(--bg);border:1.5px solid var(--border);
+  border-radius:8px;padding:9px 11px;color:var(--text);font-family:var(--font);
+  font-size:12px;outline:none;transition:border-color .15s}
+.fld input:focus{border-color:var(--accent)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn-add{width:100%;padding:11px;background:var(--accent);color:#fff;border:none;
+  border-radius:8px;font-family:var(--font);font-size:11px;font-weight:700;
+  cursor:pointer;transition:all .2s;text-transform:uppercase;letter-spacing:1px}
+.btn-add:hover{opacity:.9}
+
+.sik-item{background:var(--card2);border:1px solid var(--border);border-radius:10px;
+  padding:11px 14px;margin-bottom:7px;display:flex;justify-content:space-between}
+.si-nm{font-size:12px;font-weight:700}
+.si-dt{font-size:10px;color:var(--muted2);margin-top:2px}
+
+/* SPINNER */
+.spin-sm{display:inline-block;width:13px;height:13px;border:2px solid var(--border);
+  border-top-color:var(--accent);border-radius:50%;animation:sp .7s linear infinite;vertical-align:middle;margin-right:5px}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* TOAST */
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);
+  background:var(--green);color:#000;font-family:var(--font);font-size:11px;
+  font-weight:800;padding:10px 20px;border-radius:20px;z-index:200;
+  transition:transform .3s;white-space:nowrap;letter-spacing:.5px}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast.err{background:var(--red);color:#fff}
+
+.empty-st{text-align:center;padding:32px 20px}
+.empty-st .ico{font-size:36px;margin-bottom:10px}
+.empty-st p{font-size:12px;color:var(--muted2)}
+.hidden{display:none!important}
+.dash{display:none}
+.dash.on{display:block}
+
+/* POD OUTLET TABLE in supervisor */
+.pod-tbl{margin-top:10px;border-radius:8px;overflow:hidden;
+  border:1px solid rgba(239,68,68,.2)}
+.pod-tbl-head{display:grid;grid-template-columns:1fr 90px 1fr;
+  padding:7px 10px;background:rgba(239,68,68,.1);gap:6px}
+.pod-tbl-head span{font-size:9px;font-weight:800;letter-spacing:1px;
+  color:rgba(239,68,68,.8);text-transform:uppercase}
+.pod-tbl-row{display:grid;grid-template-columns:1fr 90px 1fr;
+  padding:7px 10px;gap:6px;border-top:1px dashed rgba(239,68,68,.15)}
+.pod-tbl-row:hover{background:rgba(239,68,68,.04)}
+.pod-tbl-row span{font-size:11px}
+.pod-tbl-row .p-toko{font-weight:700;color:var(--text)}
+.pod-tbl-row .p-jml{font-weight:700;color:var(--red);text-align:right;
+  font-family:'Courier New',monospace}
+.pod-tbl-row .p-ket{color:var(--muted2);font-size:10px}
+.pod-tbl-foot{display:flex;justify-content:space-between;align-items:center;
+  padding:8px 10px;background:rgba(239,68,68,.08);border-top:1px solid rgba(239,68,68,.2)}
+.pod-tbl-foot .lbl{font-size:10px;font-weight:700;color:rgba(239,68,68,.8)}
+.pod-tbl-foot .val{font-size:12px;font-weight:800;color:var(--red);
+  font-family:'Courier New',monospace}
+.pod-none{font-size:11px;color:var(--muted2);font-style:italic;
+  padding:8px 0 2px;text-align:center}
+
+/* ═══ v80 POLES MODERN ═══ */
+:root{--radius:16px;--shadow:0 1px 2px rgba(16,24,40,.04),0 4px 16px rgba(16,24,40,.06);--shadow-lg:0 8px 30px rgba(59,130,246,.16);--bg:#f4f6fb;--border:#e6e9f0;--card2:#f7f8fc}
+html,body{overflow-x:hidden;max-width:100%}
+body{background:linear-gradient(180deg,#eef2ff 0,#f4f6fb 220px);-webkit-font-smoothing:antialiased;letter-spacing:-.005em}
+.topbar{background:rgba(255,255,255,.85);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(230,233,240,.9);box-shadow:0 2px 14px rgba(16,24,40,.05)}
+.logo{box-shadow:0 6px 16px rgba(79,70,229,.35);border-radius:12px}
+input,select,textarea,button{max-width:100%;min-width:0}
+.btn-main,.btn-login,.btn-add{border-radius:12px !important;font-weight:700;letter-spacing:.2px;transition:transform .15s,box-shadow .2s,opacity .2s}
+.btn-blue,.btn-login,.btn-add{background:linear-gradient(135deg,#3b82f6,#6366f1) !important;color:#fff !important;border:none;box-shadow:0 6px 16px rgba(79,70,229,.28)}
+.btn-main:active,.btn-login:active,.btn-add:active{transform:scale(.98)}
+.btn-green{box-shadow:0 6px 16px rgba(22,163,74,.28)}
+.finp,.dfield,.login-box input{transition:border-color .15s,box-shadow .15s,background .15s}
+.finp:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(59,130,246,.15);background:#fff}
+
+.fcard,.card,.rcard,.scard{border-radius:var(--radius) !important;box-shadow:var(--shadow);border-color:var(--border) !important}
+.fcard input,.fcard select{min-width:0;max-width:100%}
+.fcard>div{min-width:0}
+.btn-add{padding:11px 18px;white-space:nowrap}
+.stitle{letter-spacing:2px;font-weight:800}
+.main{padding:16px 14px 48px}
+.badge-sup{border-radius:999px;background:#eef4ff}
+.btn-out{border-radius:999px}
+#tabSalesman input{border-radius:10px !important}
+#tabSalesman .btn-add{width:auto}
+.tabs{border-radius:16px;box-shadow:var(--shadow);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{border-radius:12px;font-size:11px;padding:10px 6px}
+.tab.on{background:linear-gradient(135deg,#3b82f6,#6366f1);box-shadow:0 4px 12px rgba(79,70,229,.3)}
+#tabSalesman .fcard input{flex:1 1 0;width:0;min-width:0}
+
+/* v81: field modern */
+.fld label{font-size:10px;letter-spacing:1.2px;color:#6b7385;margin-bottom:6px;text-transform:uppercase}
+.fld input,.fld select{width:100%;min-width:0;background:#f7f8fc;border:1.5px solid var(--border);border-radius:12px;padding:11px 13px;color:var(--text);font-family:var(--font);font-size:13px;font-weight:600;outline:none;transition:border-color .15s,box-shadow .15s,background .15s}
+.fld select{appearance:none;-webkit-appearance:none;padding-right:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%236b7385' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+.fld input:focus,.fld select:focus{border-color:var(--accent);background-color:#fff;box-shadow:0 0 0 3px rgba(59,130,246,.15)}
+.fcard h3{font-size:14px;font-weight:800;margin-bottom:6px;letter-spacing:-.01em}
+.fcard{padding:18px !important}
+.fcard>.btn-add{width:100%;margin-top:4px;padding:13px}
+.fcard .row2{gap:12px}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginWrap" class="login-wrap">
+  <div class="login-box">
+    <div class="login-logo">RC</div>
+    <h1>Dashboard Supervisor</h1>
+    <p class="sub">Rekap 7 Salesman — Real-time</p>
+    <label>Password</label>
+    <div style="position:relative;margin-bottom:14px">
+      <input type="password" id="passInput" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()" style="margin-bottom:0;padding-right:48px">
+      <button type="button" id="passEye" onclick="passToggle()" aria-label="Lihat password" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:20px;cursor:pointer;padding:6px 8px">👁️</button>
+    </div>
+    <button class="btn-login" onclick="doLogin()">Masuk →</button>
+    <div class="login-err" id="loginErr">Password salah. Coba lagi.</div>
+    <div style="text-align:center;margin-top:14px"><a href="#" onclick="lupaPasswordToggle(event)" style="font-size:12px;color:var(--accent);font-weight:600;text-decoration:none">Lupa password?</a></div>
+    <div id="lupaPassBox" style="display:none;margin-top:10px;padding:12px;border-radius:10px;background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.25);font-size:11px;line-height:1.7;color:#334155;text-align:left">
+      Password supervisor tersimpan di <strong>Apps Script</strong> (baris <code>SUPERVISOR_PASS</code> di Code.gs).<br>
+      Cara menggantinya: buka Apps Script, ubah nilai <code>SUPERVISOR_PASS</code>, klik Simpan, lalu <strong>Deploy → Manage deployments → ikon pensil → New version → Deploy</strong>. Password baru langsung berlaku.
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="dash" id="dash">
+  <div class="topbar">
+    <div class="logo">RC</div>
+    <div><h1>Dashboard Supervisor</h1><p>Rekap 7 Salesman — Real-time · v82</p></div>
+    <div class="topbar-right">
+      <span class="badge-sup">SUPERVISOR</span>
+      <button class="btn-out" onclick="doLogout()">Keluar</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <!-- TABS -->
+    <div class="tabs">
+      <button class="tab on"  onclick="switchTab('rekap',this)">📊 Rekap</button>
+      <button class="tab"     onclick="switchTab('salesman',this)">👥 Salesman</button>
+      <button class="tab"     onclick="switchTab('target',this)">🎯 Target</button>
+      <button class="tab"     onclick="switchTab('impor',this)">📥 Impor</button>
+      <button class="tab"     onclick="switchTab('collection',this)">🔗 Laporan</button>
+    </div>
+
+    <!-- ══════════ TAB: REKAP (By Day) ══════════ -->
+    <div id="tabRekap">
+      <div class="view-row">
+        <button class="view-btn on" id="vbDay"  onclick="setView('day',this)">📅 By Day</button>
+        <button class="view-btn"    id="vbSpv"  onclick="setView('spv',this)">👤 Lap. Supervisor</button>
+      </div>
+
+      <!-- Filter tanggal — mode: spesifik / rentang -->
+      <div style="margin-bottom:10px">
+        <!-- Toggle mode -->
+        <div style="display:flex;gap:6px;margin-bottom:8px">
+          <button id="modeSpesifik" onclick="setFilterMode('spesifik')"
+            style="flex:1;padding:7px;border-radius:8px;font-family:var(--font);font-size:11px;
+              font-weight:700;cursor:pointer;border:1.5px solid var(--accent);
+              background:var(--accent);color:#fff;transition:all .2s">
+            📅 Tanggal Spesifik
+          </button>
+          <button id="modeRentang" onclick="setFilterMode('rentang')"
+            style="flex:1;padding:7px;border-radius:8px;font-family:var(--font);font-size:11px;
+              font-weight:700;cursor:pointer;border:1.5px solid var(--border);
+              background:var(--card2);color:var(--muted2);transition:all .2s">
+            📆 Rentang Tanggal
+          </button>
+        </div>
+        <!-- Filter spesifik -->
+        <div class="filter-bar" id="filterSpesifik">
+          <div class="fbar-field">
+            <label>📅 Tanggal</label>
+            <input type="date" id="filterDate">
+          </div>
+          <button class="btn-load" onclick="loadData()">Tampilkan</button>
+        </div>
+        <!-- Filter rentang -->
+        <div class="filter-bar" id="filterRentang" style="display:none;flex-wrap:wrap;gap:6px">
+          <div class="fbar-field" style="flex:1;min-width:130px">
+            <label>📅 Dari</label>
+            <input type="date" id="filterDari">
+          </div>
+          <div class="fbar-field" style="flex:1;min-width:130px">
+            <label>📅 Sampai</label>
+            <input type="date" id="filterSampai">
+          </div>
+          <button class="btn-load" style="width:100%" onclick="loadDataRentang()">Tampilkan</button>
+        </div>
+      </div>
+
+      <div class="stitle"><span class="dot"></span>📊 Excel Per Salesman / Siklus</div>
+      <div class="fcard" style="margin-bottom:14px">
+        <div class="fld"><label>Salesman</label><select id="xsSlm"></select></div>
+        <div class="fld"><label>Jenis Excel</label>
+          <select id="xsMode" onchange="xsUbahMode()">
+            <option value="tgl">Tanggal update (1 hari)</option>
+            <option value="rentang">Rentang tanggal — per tanggal (1 baris per hari)</option>
+            <option value="rentangTotal">Rentang tanggal — hasil total</option>
+            <option value="week">Per WEEK (1 baris per tanggal)</option>
+            <option value="siklus">1 Siklus (1 baris per tanggal, dipisah per WEEK)</option>
+          </select></div>
+        <div class="fld" id="xsBoxTgl"><label>Tanggal</label><input type="date" id="xsTgl"></div>
+        <div class="row2" id="xsBoxRentang" style="display:none">
+          <div class="fld"><label>Dari</label><input type="date" id="xsDari"></div>
+          <div class="fld"><label>Sampai</label><input type="date" id="xsSampai"></div>
+        </div>
+        <div class="fld" id="xsBoxSiklus" style="display:none"><label>Siklus</label><select id="xsSiklus" onchange="isiPilihanWeek()"></select></div>
+        <div class="fld" id="xsBoxWeek" style="display:none"><label>Week</label><select id="xsWeek"></select></div>
+        <button class="btn-add" onclick="genExcelPerSalesman()">📊 Generate Excel</button>
+      </div>
+
+      <!-- Status chips -->
+      <div class="stitle"><span class="dot"></span>Status Laporan</div>
+      <div class="status-chips" id="statusChips"></div>
+
+      <!-- BY DAY: list salesman -->
+      <div id="viewDay">
+        <div class="stitle"><span class="dot"></span>Detail Per Salesman</div>
+        <div id="smList">
+          <div class="empty-st"><div class="ico">📋</div><p>Klik Tampilkan untuk memuat</p></div>
+        </div>
+        <!-- Rekap total hari itu -->
+        <div id="rekapDayCard"></div>
+      </div>
+
+      <!-- BY SUPERVISOR: laporan harian supervisor -->
+      <div id="viewSpv" class="hidden">
+        <div class="stitle"><span class="dot"></span>Laporan Harian Supervisor</div>
+        <div id="spvReport"></div>
+        <div id="waSpvWrap"></div>
+
+        <!-- SET SIKLUS -->
+        <div class="stitle" style="margin-top:16px"><span class="dot"></span>⚙️ Set Siklus Aktif</div>
+        <div class="fcard" style="margin-bottom:14px">
+          <div style="background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);
+            border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:12px;color:var(--orange)">
+            Siklus aktif: <strong id="siklusAktifSpv">—</strong>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div class="fld">
+              <label>Nama Siklus</label>
+              <input type="text" id="spvNamaSiklus" placeholder="cth: April 2026"
+                style="width:100%;background:var(--bg);border:1.5px solid var(--border);
+                  border-radius:8px;padding:9px 12px;color:var(--text);font-family:var(--font);
+                  font-size:13px;outline:none;margin-top:4px">
+            </div>
+            <div style="display:flex;gap:8px">
+              <div class="fld" style="flex:1">
+                <label>Tanggal Mulai</label>
+                <input type="date" id="spvMulai"
+                  style="width:100%;background:var(--bg);border:1.5px solid var(--border);
+                    border-radius:8px;padding:9px 12px;color:var(--text);font-family:var(--font);
+                    font-size:13px;outline:none;margin-top:4px">
+              </div>
+              <div class="fld" style="flex:1">
+                <label>Tanggal Akhir</label>
+                <input type="date" id="spvAkhir"
+                  style="width:100%;background:var(--bg);border:1.5px solid var(--border);
+                    border-radius:8px;padding:9px 12px;color:var(--text);font-family:var(--font);
+                    font-size:13px;outline:none;margin-top:4px">
+              </div>
+            </div>
+            <div class="fld">
+              <label>Week di siklus ini (nomor week kalender)</label>
+              <input type="text" id="spvWeek" inputmode="text" placeholder="cth: 48,49,50,51,52 atau 48-52"
+                style="width:100%;background:var(--bg);border:1.5px solid var(--border);
+                  border-radius:8px;padding:9px 12px;color:var(--text);font-family:var(--font);
+                  font-size:13px;outline:none;margin-top:4px">
+            </div>
+            <button onclick="simpanSiklusSpv()"
+              style="width:100%;padding:12px;background:var(--orange);color:#000;border:none;
+                border-radius:10px;font-family:var(--font);font-size:13px;font-weight:700;cursor:pointer">
+              💾 Simpan Siklus
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ TAB: MTD ══════════ -->
+    <div id="tabMTD" class="hidden">
+      <div class="view-row">
+        <button class="view-btn on" id="vm1" onclick="setMTDView('salesman',this)">👥 MTD Salesman</button>
+        <button class="view-btn"    id="vm2" onclick="setMTDView('supervisor',this)">📊 MTD Supervisor</button>
+      </div>
+
+      <!-- Filter untuk MTD -->
+      <div class="filter-bar" style="flex-wrap:wrap;gap:6px">
+        <div class="fbar-field" style="flex:1;min-width:120px">
+          <label>📅 Dari</label>
+          <input type="date" id="mtdDari">
+        </div>
+        <div class="fbar-field" style="flex:1;min-width:120px">
+          <label>📅 Sampai</label>
+          <input type="date" id="mtdSampai">
+        </div>
+        <button class="btn-load" style="width:100%" onclick="loadMTD()">Tampilkan</button>
+      </div>
+
+      <!-- MTD Salesman -->
+      <div id="mtdSalesmanView">
+        <div class="stitle"><span class="dot"></span>MTD Per Salesman</div>
+        <div id="mtdSalesmanTable">
+          <div class="empty-st"><div class="ico">📈</div><p>Klik Tampilkan untuk memuat MTD</p></div>
+        </div>
+      </div>
+
+      <!-- MTD Supervisor -->
+      <div id="mtdSpvView" class="hidden">
+        <div class="stitle"><span class="dot"></span>MTD Laporan Supervisor</div>
+        <div id="mtdSpvTable">
+          <div class="empty-st"><div class="ico">📊</div><p>Klik Tampilkan untuk memuat</p></div>
+        </div>
+        <div id="waMTDWrap"></div>
+      </div>
+    </div>
+
+    <!-- ══════════ TAB: SALESMAN ══════════ -->
+    <div id="tabSalesman" class="hidden">
+      <div class="stitle"><span class="dot"></span>Tambah Kode Salesman</div>
+      <div class="fcard" style="margin-bottom:14px">
+        <div style="display:flex;gap:8px;align-items:stretch;margin-bottom:8px">
+          <input type="text" id="newKodeInput"
+            style="flex:1;background:var(--bg);border:1.5px solid var(--border);border-radius:8px;
+              padding:10px 12px;color:var(--text);font-family:var(--font);font-size:14px;
+              font-weight:700;outline:none;letter-spacing:1px;text-transform:uppercase"
+            placeholder="Kode cth: S025"
+            onkeydown="if(event.key==='Enter') document.getElementById('newNamaInput').focus()">
+        </div>
+        <div style="display:flex;gap:8px;align-items:stretch;margin-bottom:8px">
+          <input type="text" id="newNamaInput" maxlength="60"
+            style="flex:1;background:var(--bg);border:1.5px solid var(--border);border-radius:8px;
+              padding:10px 12px;color:var(--text);font-family:var(--font);font-size:14px;
+              font-weight:600;outline:none"
+            placeholder="Nama salesman (opsional)"
+            onkeydown="if(event.key==='Enter') document.getElementById('newSpInput').focus()">
+        </div>
+        <div style="display:flex;gap:8px;align-items:stretch;margin-bottom:8px">
+          <input type="text" id="newSpInput" maxlength="40" list="spDatalist"
+            style="flex:1;background:var(--bg);border:1.5px solid var(--border);border-radius:8px;
+              padding:10px 12px;color:var(--text);font-family:var(--font);font-size:14px;
+              font-weight:600;outline:none"
+            placeholder="Stock Point (cth: SP Bekasi)"
+            onkeydown="if(event.key==='Enter') document.getElementById('newPinInput').focus()">
+          <datalist id="spDatalist"></datalist>
+        </div>
+        <div style="display:flex;gap:8px;align-items:stretch">
+          <input type="text" inputmode="numeric" maxlength="6" id="newPinInput"
+            style="flex:1;background:var(--bg);border:1.5px solid var(--border);border-radius:8px;
+              padding:10px 12px;color:var(--text);font-family:var(--font);font-size:14px;
+              font-weight:700;outline:none;letter-spacing:4px;text-align:center"
+            placeholder="PIN (6 angka)"
+            onkeydown="if(event.key==='Enter') tambahSalesman()">
+          <button class="btn-add" style="flex:0 0 auto;padding:10px 16px"
+            onclick="tambahSalesman()">+ Tambah</button>
+        </div>
+        <div style="font-size:11px;color:var(--muted2);margin-top:8px">
+          PIN default bisa dipakai salesman untuk login pertama kali.
+        </div>
+      </div>
+
+      <div class="stitle"><span class="dot"></span>Daftar Kode Salesman Aktif</div>
+      <div id="salesmanListWrap">
+        <div class="empty-st"><div class="ico">👥</div><p>Memuat daftar salesman...</p></div>
+      </div>
+    </div>
+    <!-- ===== TAB COLLECTION (satu link) ===== -->
+    <div id="tabCollection" class="hidden">
+      <div class="fcard" style="margin-bottom:12px;text-align:center">
+        <div style="font-size:38px;margin-bottom:6px">💵</div>
+        <div style="font-size:15px;font-weight:800;color:var(--text);margin-bottom:6px">Laporan Collection Harian</div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.7;margin-bottom:16px">Rekap collection salesman: Giro, Transfer, QRIS, Tunai, dan setoran. Halaman ini punya login sendiri (supervisor memakai kode <strong>SPV</strong>; salesman memakai kode &amp; password masing-masing).</div>
+        <a id="linkCollection" class="btn-wa" href="#demo" target="_blank" rel="noopener" style="display:block;margin:0 0 10px;text-decoration:none;text-align:center">💵 Buka Laporan Collection ↗</a>
+        <button type="button" onclick="salinLinkCollection()" style="width:100%;padding:11px;border-radius:10px;border:1.5px solid var(--border);background:var(--card);color:var(--text);font-family:var(--font);font-size:12px;font-weight:700;cursor:pointer">🔗 Salin link untuk dibagikan</button>
+        <div id="linkCollectionInfo" style="font-size:11px;color:var(--muted2);margin-top:10px;word-break:break-all"></div>
+      </div>
+      <div class="fcard" style="margin-bottom:12px;text-align:center">
+        <div style="font-size:38px;margin-bottom:6px">📦</div>
+        <div style="font-size:15px;font-weight:800;color:var(--text);margin-bottom:6px">Laporan Distribusi</div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.7;margin-bottom:16px">Distribusi, redistribusi, dan produk drive: target toko, Rupiah, carton/pcs, dan teks WA. Halaman ini punya login sendiri (supervisor &amp; salesman).</div>
+        <a id="linkDistribusi" class="btn-wa" href="#demo" target="_blank" rel="noopener" style="display:block;margin:0 0 10px;text-decoration:none;text-align:center">📦 Buka Laporan Distribusi ↗</a>
+        <button type="button" onclick="salinLinkDistribusi()" style="width:100%;padding:11px;border-radius:10px;border:1.5px solid var(--border);background:var(--card);color:var(--text);font-family:var(--font);font-size:12px;font-weight:700;cursor:pointer">🔗 Salin link untuk dibagikan</button>
+        <div id="linkDistribusiInfo" style="font-size:11px;color:var(--muted2);margin-top:10px;word-break:break-all"></div>
+      </div>
+    </div>
+    <!-- ===== /TAB COLLECTION ===== -->
+
+    <!-- ===== TAB IMPOR ===== -->
+    <div id="tabImpor" class="hidden">
+      <div class="fcard" style="margin-bottom:12px">
+        <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;color:var(--muted2);text-transform:uppercase;margin-bottom:8px">📥 Impor Laporan dari File</div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:12px">AR Aging, RPS, Exc VAT, Sales Book, atau ARGS2 (PDF / Excel / foto). Bisa sampai 4 file sekaligus; jenisnya dikenali otomatis.</div>
+        <label for="imporFile" id="imporDrop" style="display:block;border:2px dashed var(--border);border-radius:14px;padding:26px 14px;text-align:center;cursor:pointer;background:var(--bg)">
+          <div style="font-size:30px;margin-bottom:6px">📂</div>
+          <div style="font-size:13px;font-weight:700;color:var(--text)">Tarik file ke sini atau ketuk untuk memilih</div>
+          <div style="font-size:11px;color:var(--muted2);margin-top:4px">PDF · XLS/XLSX · CSV · JPG/PNG</div>
+        </label>
+        <input type="file" id="imporFile" multiple accept=".pdf,.xls,.xlsx,.xlsm,.csv,image/*" style="display:none" onchange="imporPilihFile(this.files); this.value=''">
+        <div id="imporStatus" style="font-size:12px;color:var(--muted);margin-top:10px;display:none"></div>
+        <div id="imporCatatan" style="font-size:12px;color:var(--orange);margin-top:8px;line-height:1.6"></div>
+        <div id="imporAnon"></div>
+      </div>
+
+      <div id="imporHasil" class="hidden">
+        <div class="fcard" style="margin-bottom:12px">
+          <div class="fld" style="margin-bottom:12px"><label>Tanggal Data</label><input type="date" id="imporTgl" onchange="imporMuatTersimpan()"></div>
+          <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;color:var(--muted2);text-transform:uppercase;margin-bottom:6px">Hasil Baca (bisa dikoreksi)</div>
+          <div id="imporTabel" style="overflow-x:auto;margin-bottom:10px"></div>
+          <div style="font-size:10px;color:var(--muted2);line-height:1.6;margin-bottom:12px">Kotak kuning = belum ada nilainya dari file. Isi manual jika perlu (ketik 0 bila memang nol).</div>
+          <div id="imporArgsBox"></div>
+          <button class="btn-wa" style="margin:0 0 10px;width:100%" onclick="imporSimpan(false)">💾 Simpan data impor (isi otomatis form salesman)</button>
+          <button class="btn-wa" style="margin:0;width:100%" onclick="imporSimpan(true)">📤 Simpan &amp; Terbitkan jadi laporan harian</button>
+        </div>
+      </div>
+
+      <div class="fcard" style="margin-bottom:12px">
+        <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;color:var(--muted2);text-transform:uppercase;margin-bottom:10px">Data Impor Tersimpan (tanggal terpilih)</div>
+        <div id="imporTersimpan"><div class="empty-st" style="padding:14px"><p>Pilih tanggal di atas, atau upload file dulu.</p></div></div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text);margin:12px 0;cursor:pointer">
+          <input type="checkbox" id="imporTimpa" style="width:18px;height:18px"> Timpa laporan yang sudah ada (POD isian salesman tetap aman)
+        </label>
+        <button class="btn-wa" style="margin:0;width:100%" onclick="imporTerbitkanTersimpan()">📤 Terbitkan data tersimpan jadi laporan harian</button>
+        <div id="imporLaporan" style="margin-top:12px"></div>
+      </div>
+
+      <div class="fcard" style="margin-bottom:12px">
+        <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;color:var(--muted2);text-transform:uppercase;margin-bottom:8px">📊 Excel dari File Impor</div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:10px">Hanya memakai data yang di-drag di tab ini (AR Aging, RPS, Exc VAT, ARGS2). <strong>Terpisah</strong> dari Excel laporan salesman di tab Rekap. Kosongkan tanggal untuk memakai tanggal data di atas.</div>
+        <div style="display:flex;gap:8px;margin-bottom:12px">
+          <div class="fld" style="flex:1;margin:0"><label>Dari</label><input type="date" id="imporXlDari"></div>
+          <div class="fld" style="flex:1;margin:0"><label>Sampai</label><input type="date" id="imporXlSampai"></div>
+        </div>
+        <button class="btn-wa" style="margin:0;width:100%" onclick="genExcelImpor()">📊 Generate Excel dari File Impor</button>
+      </div>
+
+      <details class="fcard" style="margin-bottom:12px">
+        <summary style="font-size:12px;font-weight:700;cursor:pointer;color:var(--text)">⚙️ Pengaturan Impor</summary>
+        <div style="margin-top:14px">
+          <div class="fld"><label>Password Upload (untuk salesman)</label><div style="display:flex;gap:8px"><input type="text" id="impPass" placeholder="belum diatur" style="flex:1"><button onclick="imporSimpanPengaturan('pass')" style="background:var(--accent);color:#fff;border:none;border-radius:8px;padding:0 14px;font-weight:700;cursor:pointer">Simpan</button></div>
+            <div style="font-size:10px;color:var(--muted2);margin-top:5px">Berikan password ini ke salesman yang boleh upload. Ganti kapan saja.</div></div>
+          <div class="fld"><label>Kunci Gemini API (baca foto/scan)</label><div style="display:flex;gap:8px"><input type="password" id="impKey" placeholder="tempel kunci API" style="flex:1" autocomplete="off"><button onclick="imporSimpanPengaturan('key')" style="background:var(--accent);color:#fff;border:none;border-radius:8px;padding:0 14px;font-weight:700;cursor:pointer">Simpan</button></div>
+            <div id="impKeyStatus" style="font-size:10px;color:var(--muted2);margin-top:5px">Disimpan di server, tidak pernah dikirim ke HP salesman.</div></div>
+          <div class="fld" style="margin-bottom:0"><label>RPS bawaan (untuk Sales Book)</label><input type="number" id="impRps" value="30" min="1" onchange="localStorage.setItem('impor_rps_def',this.value)"></div>
+          <div id="impDriveStatus" style="font-size:10px;color:var(--muted2);margin-top:10px"></div>
+        </div>
+      </details>
+    </div>
+    <!-- ===== /TAB IMPOR ===== -->
+
+    <div id="tabTarget" class="hidden">
+      <div class="siklus-act" style="margin-bottom:14px">
+        <div class="pdot"></div>
+        <div>
+          <div style="font-size:10px;color:rgba(34,197,94,.7);font-weight:700;letter-spacing:1px;text-transform:uppercase">Set target untuk siklus</div>
+          <div style="font-size:14px;font-weight:800;color:var(--green)" id="targetSiklusLabel">—</div>
+        </div>
+      </div>
+
+      <!-- Pilih salesman -->
+      <div class="fcard" style="margin-bottom:12px">
+        <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;color:var(--muted2);
+          text-transform:uppercase;margin-bottom:12px">Pilih Salesman</div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px" id="tgtKodeGrid"></div>
+        <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;color:var(--muted2);
+          text-transform:uppercase;margin-bottom:10px">Input Target</div>
+        <div class="fld">
+          <label>EC Target (Tk)</label>
+          <input type="number" id="tgt_ec" placeholder="cth: 26">
+        </div>
+        <div class="fld">
+          <label>Item Target</label>
+          <input type="number" id="tgt_item" placeholder="cth: 8">
+        </div>
+        <div class="fld">
+          <label>Jumlah Hari Siklus (bulan ini)</label>
+          <input type="number" id="tgt_hari" placeholder="cth: 26">
+        </div>
+        <div class="fld">
+          <label>Sales Target Month (Rp)</label>
+          <input type="number" id="tgt_sales_month" placeholder="cth: 500000000">
+        </div>
+        <div class="fld">
+          <label>Target YTD Bulan Ini (Rp)</label>
+          <input type="number" id="tgt_ytd_bulan" placeholder="cth: 500000000">
+          <div style="font-size:10px;color:var(--muted2);margin-top:3px">Dipakai kolom "vs Target YTD" di Excel (Sales MTD dibandingkan dengan target ini)</div>
+        </div>
+        <div class="fld" style="margin-bottom:0">
+          <label>Target AOP (Rp)</label>
+          <input type="number" id="tgt_aop" placeholder="cth: 6000000000">
+          <div style="font-size:10px;color:var(--muted2);margin-top:3px">Dipakai kolom "VS AOP" di Excel (Sales MTD dibandingkan dengan target ini)</div>
+        </div>
+        <!-- Preview Target Day -->
+        <div id="tgtPreviewDay" style="display:none;background:rgba(245,158,11,.07);
+          border:1px solid rgba(245,158,11,.2);border-radius:8px;padding:9px 12px;
+          margin-top:10px;font-size:12px;color:var(--orange)">
+          <span style="font-weight:700">Target Day (auto):</span>
+          <span id="tgtDayVal">—</span>
+        </div>
+      </div>
+
+      <div style="color:var(--red);font-size:12px;margin-bottom:8px;display:none" id="tgtErr"></div>
+      <button class="btn-add" onclick="saveTarget()" style="margin-bottom:16px">💾 Simpan Target Salesman</button>
+
+      <!-- Daftar target tersimpan -->
+      <div class="stitle"><span class="dot"></span>Target Tersimpan Siklus Ini</div>
+      <div id="targetList">
+        <div class="empty-st"><div class="ico">🎯</div><p>Belum ada target. Pilih salesman dan isi target.</p></div>
+      </div>
+    </div>
+
+    <!-- ══════════ TAB: SIKLUS ══════════ -->
+    <div id="tabSiklus" class="hidden">
+      <div class="siklus-act">
+        <div class="pdot"></div>
+        <div>
+          <div style="font-size:10px;color:rgba(34,197,94,.7);font-weight:700;letter-spacing:1px;text-transform:uppercase">Siklus Aktif</div>
+          <div style="font-size:15px;font-weight:800;color:var(--green)" id="siklusAktifVal">Memuat...</div>
+        </div>
+      </div>
+      <div class="fcard">
+        <h3>+ Tambah Siklus Baru</h3>
+        <div class="fld"><label>Nama Siklus</label>
+          <input type="text" id="newNama" placeholder="cth: April 2026"></div>
+        <div class="row2">
+          <div class="fld"><label>Tanggal Mulai</label><input type="date" id="newMulai"></div>
+          <div class="fld"><label>Tanggal Akhir</label><input type="date" id="newAkhir"></div>
+        </div>
+        <div class="fld"><label>Week di siklus ini (nomor week kalender)</label>
+          <input type="text" id="newWeek" placeholder="cth: 48,49,50,51,52 atau 48-52"></div>
+        <button class="btn-add" onclick="saveSiklus()">Simpan Siklus</button>
+      </div>
+      <div class="fcard">
+        <h3>📆 Nomor Week per Siklus</h3>
+        <div style="font-size:11px;color:var(--muted2);margin-bottom:10px;line-height:1.5">Isi di awal siklus, urut dari minggu pertama. Contoh siklus 12: <b>48,49,50,51,52</b> (atau <b>48-52</b>). Tiap 7 hari dari tanggal mulai siklus = 1 week.</div>
+        <div class="row2">
+          <div class="fld"><label>Siklus</label><select id="weekSiklus"></select></div>
+          <div class="fld"><label>Nomor week</label><input type="text" id="weekNilai" placeholder="48,49,50,51,52"></div>
+        </div>
+        <button class="btn-add" onclick="simpanWeek()">Simpan Week</button>
+      </div>
+      <div class="stitle"><span class="dot"></span>Riwayat Siklus</div>
+      <div id="siklusList"><div class="empty-st"><div class="ico">📅</div><p>Belum ada siklus</p></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════
+const GAS_URL = 'https://demo.local/exec';
+const COLLECTION_URL = '#demo';   // satu link Laporan Collection (dipakai dashboard supervisor & form salesman)
+const DISTRIBUSI_URL = '#demo';   // Laporan Distribusi / Redistribusi / Produk Drive
+// ═══════════════════════════════════
+
+const KODE   = ['S005','S016','S017','S018','S019','S120','S121'];
+// Nama untuk laporan "Push Item" — ubah di sini jika ada perubahan nama / salesman baru
+const SS_NAMA  = 'Zulhoiri';
+const NAMA_SLM = {
+  S005:'ewin kuswiranda', S016:'Iqbal Ramadhan', S017:'Hary anggara',
+  S018:'irwansyah',       S019:'Suyanto',        S120:'Agus ariawan', S121:'Arief Teguh'
+};
+// Data dari sheet SALESMAN (diubah lewat Tab Salesman). null = belum termuat -> pakai nama bawaan di atas
+let NAMA_SHEET   = null;   // {kode: nama}
+let URUTAN_SHEET = null;   // {kode: urutan baris di Excel}
+const HARI   = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const EC_TGT = 26, ITEM_TGT = 8;
+
+let pw = '';
+let allDataCache = [];
+let siklusCache  = [];
+let siklusAktif  = '';
+let currentView  = 'day';
+let mtdView      = 'salesman';
+let waTextCache  = '';
+
+// ── INIT ──
+(function(){
+  const saved = sessionStorage.getItem('spv_pw');
+  if(saved){ pw = saved; showDash(); }
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('filterDate').value = today;
+})();
+
+async function doLogin(){
+  const input = document.getElementById('passInput').value;
+  if(!input) return;
+  try{
+    const r = await fetch(GAS_URL,{method:'POST',body:JSON.stringify({action:'check_password',password:input})});
+    const d = await r.json();
+    if(d.ok){ pw=input; sessionStorage.setItem('spv_pw',pw); showDash(); }
+    else document.getElementById('loginErr').classList.add('show');
+  }catch(e){
+    document.getElementById('loginErr').textContent='Koneksi gagal.';
+    document.getElementById('loginErr').classList.add('show');
+  }
+}
+async function showDash(){
+  document.getElementById('loginWrap').classList.add('hidden');
+  document.getElementById('dash').classList.add('on');
+  await muatDataSalesman();   // kode & nama terbaru dari sheet SALESMAN (gagal = pakai daftar bawaan)
+  loadSiklus();
+  loadData();
+}
+function salinLinkUrl(url, infoId){
+  const el = document.getElementById(infoId);
+  const selesai = ok => { if(el) el.textContent = ok ? '✓ Link disalin: '+url : url; showToast(ok ? '✓ Link disalin' : 'Salin manual dari teks di bawah tombol', !ok); };
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(()=>selesai(true), ()=>selesai(false)); }
+    else{ const t = document.createElement('textarea'); t.value = url; document.body.appendChild(t); t.select(); const ok = document.execCommand('copy'); t.remove(); selesai(ok); }
+  }catch(e){ selesai(false); }
+}
+function salinLinkCollection(){ salinLinkUrl(COLLECTION_URL, 'linkCollectionInfo'); }
+function salinLinkDistribusi(){ salinLinkUrl(DISTRIBUSI_URL, 'linkDistribusiInfo'); }
+(function(){ const a = document.getElementById('linkCollection'); if(a) a.href = COLLECTION_URL; const d = document.getElementById('linkDistribusi'); if(d) d.href = DISTRIBUSI_URL; })();
+function lupaPasswordToggle(e){ if(e) e.preventDefault(); const b = document.getElementById('lupaPassBox'); b.style.display = b.style.display === 'none' ? 'block' : 'none'; }
+function passToggle(){
+  const i = document.getElementById('passInput'), b = document.getElementById('passEye');
+  const lihat = i.type === 'password';
+  i.type = lihat ? 'text' : 'password'; b.textContent = lihat ? '🙈' : '👁️';
+}
+function doLogout(){ sessionStorage.removeItem('spv_pw'); location.reload(); }
+
+function switchTab(t, btn){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  ['tabRekap','tabMTD','tabSalesman','tabTarget','tabImpor','tabCollection'].forEach(id=>
+    document.getElementById(id).classList.toggle('hidden',
+      id !== 'tab'+t.charAt(0).toUpperCase()+t.slice(1)));
+  if(t === 'salesman') loadSalesmanList();
+  if(t === 'mtd') loadMTD();
+  if(t === 'target'){
+    initTargetTab();
+  }
+  if(t === 'impor') imporTabDibuka();
+}
+
+function setView(v, btn){
+  currentView = v;
+  document.querySelectorAll('#tabRekap .view-btn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById('viewDay').classList.toggle('hidden', v!=='day');
+  document.getElementById('viewSpv').classList.toggle('hidden', v!=='spv');
+  // Re-render based on current cache
+  if(allDataCache.length || v==='spv') renderAll(allDataCache);
+}
+
+function setMTDView(v, btn){
+  mtdView = v;
+  document.querySelectorAll('#tabMTD .view-btn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById('mtdSalesmanView').classList.toggle('hidden', v!=='salesman');
+  document.getElementById('mtdSpvView').classList.toggle('hidden', v!=='supervisor');
+}
+
+// ── FILTER MODE TOGGLE ──
+var filterMode = 'spesifik';
+function setFilterMode(mode){
+  filterMode = mode;
+  var isRentang = mode === 'rentang';
+  document.getElementById('filterSpesifik').style.display  = isRentang ? 'none' : 'flex';
+  document.getElementById('filterRentang').style.display   = isRentang ? 'flex' : 'none';
+  // Style tombol toggle
+  var btnS = document.getElementById('modeSpesifik');
+  var btnR = document.getElementById('modeRentang');
+  if(isRentang){
+    btnR.style.background    = 'var(--accent)'; btnR.style.color = '#fff'; btnR.style.borderColor = 'var(--accent)';
+    btnS.style.background    = 'var(--card2)';  btnS.style.color = 'var(--muted2)'; btnS.style.borderColor = 'var(--border)';
+  } else {
+    btnS.style.background    = 'var(--accent)'; btnS.style.color = '#fff'; btnS.style.borderColor = 'var(--accent)';
+    btnR.style.background    = 'var(--card2)';  btnR.style.color = 'var(--muted2)'; btnR.style.borderColor = 'var(--border)';
+  }
+}
+
+// ── LOAD DATA ──
+async function loadData(){
+  const tgl = document.getElementById('filterDate').value;
+  setLoading('smList');
+  try{
+    const r = await fetch(GAS_URL,{method:'POST',body:JSON.stringify({action:'get_rekap',password:pw,tanggal:tgl})});
+    const d = await r.json();
+    if(!d.ok){ showToast(d.msg,true); return; }
+    allDataCache = d.data||[];
+    siklusAktif  = d.siklus_aktif||'';
+    renderAll(allDataCache);
+  }catch(e){ showToast('Koneksi gagal',true); }
+}
+
+async function loadDataRentang(){
+  const dari    = document.getElementById('filterDari').value;
+  const sampai  = document.getElementById('filterSampai').value;
+  if(!dari||!sampai){ showToast('Isi tanggal dari dan sampai',true); return; }
+  if(dari > sampai){ showToast('Tanggal dari tidak boleh lebih besar dari sampai',true); return; }
+  setLoading('smList');
+  try{
+    const r = await fetch(GAS_URL,{method:'POST',body:JSON.stringify({
+      action:'get_rekap', password:pw, tgl_dari:dari, tgl_sampai:sampai
+    })});
+    const d = await r.json();
+    if(!d.ok){ showToast(d.msg,true); return; }
+    allDataCache = d.data||[];
+    siklusAktif  = d.siklus_aktif||'';
+    renderAll(allDataCache);
+    showToast('✓ Data '+dari+' s/d '+sampai+' dimuat');
+  }catch(e){ showToast('Koneksi gagal',true); }
+}
+
+async function loadMTD(){
+  // Set default tanggal jika kosong (bulan ini)
+  var dari   = document.getElementById('mtdDari')   ? document.getElementById('mtdDari').value   : '';
+  var sampai = document.getElementById('mtdSampai') ? document.getElementById('mtdSampai').value : '';
+  if(!dari){
+    var now = new Date();
+    var y = now.getFullYear(), m = String(now.getMonth()+1).padStart(2,'0');
+    dari   = y+'-'+m+'-01';
+    sampai = now.toISOString().split('T')[0];
+    if(document.getElementById('mtdDari'))   document.getElementById('mtdDari').value   = dari;
+    if(document.getElementById('mtdSampai')) document.getElementById('mtdSampai').value = sampai;
+  }
+
+  setLoading('mtdSalesmanTable'); setLoading('mtdSpvTable');
+  try{
+    const body = {action:'get_rekap', password:pw};
+    if(dari)   body.tgl_dari   = dari;
+    if(sampai) body.tgl_sampai = sampai;
+    const r = await fetch(GAS_URL,{method:'POST',body:JSON.stringify(body)});
+    const d = await r.json();
+    if(!d.ok){ showToast(d.msg,true); return; }
+    const data = d.data||[];
+    if(!data.length){
+      document.getElementById('mtdSalesmanTable').innerHTML =
+        '<div class="empty-st"><div class="ico">📭</div><p>Tidak ada data di rentang ini</p></div>';
+      document.getElementById('mtdSpvTable').innerHTML =
+        '<div class="empty-st"><div class="ico">📭</div><p>Tidak ada data di rentang ini</p></div>';
+      return;
+    }
+    renderMTDSalesman(data, '');
+    renderMTDSupervisor(data, '');
+  }catch(e){ showToast('Koneksi gagal',true); }
+}
+
+function setLoading(id){
+  const el = document.getElementById(id);
+  if(el) el.innerHTML='<div class="empty-st" style="padding:20px"><span class="spin-sm"></span><span style="color:var(--muted2);font-size:12px">Memuat...</span></div>';
+}
+
+// ── RENDER ALL ──
+function renderAll(data){
+  renderStatusChips(data);
+  if(currentView === 'day'){
+    renderByDay(data);
+    renderRekapDay(data);
+  } else {
+    renderSpvReport(data);
+  }
+}
+
+// ── STATUS CHIPS ──
+function renderStatusChips(data){
+  const tgl = document.getElementById('filterDate').value;
+  const sudah = new Set(data.map(r => r['Kode Salesman']));
+  const c = document.getElementById('statusChips');
+  c.innerHTML = '';
+  KODE.forEach(k => {
+    const el = document.createElement('div');
+    el.className = 'sch ' + (sudah.has(k) ? 'done' : 'miss');
+    el.innerHTML = `<span class="sk">${k}</span><span class="si"></span>`;
+    c.appendChild(el);
+  });
+}
+
+// ── BY DAY: LIST SALESMAN ──
+function renderByDay(data){
+  const map = latestPerKode(data);
+  const list = document.getElementById('smList');
+  list.innerHTML = '';
+
+  if(!Object.keys(map).length){
+    list.innerHTML='<div class="empty-st"><div class="ico">📭</div><p>Belum ada laporan pada tanggal ini</p></div>';
+    return;
+  }
+
+  KODE.forEach(k => {
+    const r = map[k];
+    const wrap = document.createElement('div');
+    wrap.className = 'sm-item';
+    const isValid = r ? (r['Is Valid']==='true'||r['Is Valid']===true) : false;
+    const salesMTD = r ? fmtRp(r['Sales MTD Val']||0) : '';
+
+    wrap.innerHTML = `
+      <div class="sm-item-head" onclick="toggleDetail(this,'det_${k}')">
+        <span class="sm-kode">${k}</span>
+        <span class="sm-name">Salesman ${k}</span>
+        ${salesMTD?`<span class="sm-sales">${salesMTD}</span>`:''}
+        <span class="sm-valid ${r?(isValid?'y':'rev'):'n'}">${r?(isValid?'✓ Valid':'⚠ Revisi'):'— Belum'}</span>
+        ${r?'<span class="sm-chev" id="chev_'+k+'">▾</span>':''}
+      </div>
+      ${r?`<div class="sm-detail" id="det_${k}">${buildDetail(r)}</div>`:''}`;
+    list.appendChild(wrap);
+  });
+}
+
+function toggleDetail(head, detId){
+  const det  = document.getElementById(detId);
+  const chev = document.getElementById(detId.replace('det_','chev_'));
+  if(!det) return;
+  det.classList.toggle('open');
+  if(chev) chev.classList.toggle('open');
+}
+
+function buildDetail(r){
+  const ecTgt = EC_TGT, itTgt = ITEM_TGT;
+  const ecHiPct  = pct(r['EC Hi Tk'], ecTgt);
+  const ecMTDPct = pct(r['EC MTD Tk'], ecTgt);
+  return `<div class="sm-detail-inner">
+    <div class="dsec-title">EC (Target: ${ecTgt} Tk)</div>
+    <div class="drow"><span class="dk">Call Day</span><span class="dv">${r['EC Call Day']||'-'} Tk</span></div>
+    <div class="drow"><span class="dk">Call MTD</span><span class="dv">${r['EC Call MTD']||'-'} Tk</span></div>
+    <div class="drow"><span class="dk">EC Hi</span><span class="dv hi">${r['EC Hi Tk']||'-'} Tk / ${r['EC Hi %']||ecHiPct}</span></div>
+    <div class="drow"><span class="dk">EC MTD</span><span class="dv ok">${r['EC MTD Tk']||'-'} Tk / ${r['EC MTD %']||ecMTDPct}</span></div>
+    <div class="dsec-title">ITEM (Target: ${itTgt})</div>
+    <div class="drow"><span class="dk">Total Item Hi</span><span class="dv">${r['Item Total Hi']||'-'}</span></div>
+    <div class="drow"><span class="dk">Item Hi (÷EC)</span><span class="dv hi">${r['Item Hi Val']||'-'} — ${r['Item Hi Info']||'-'}</span></div>
+    <div class="drow"><span class="dk">Total Item MTD</span><span class="dv">${r['Item Total MTD']||'-'}</span></div>
+    <div class="drow"><span class="dk">Item MTD (÷EC)</span><span class="dv ok">${r['Item MTD Val']||'-'} — ${r['Item MTD Info']||'-'}</span></div>
+    <div class="dsec-title">SALES</div>
+    <div class="drow"><span class="dk">Target Month</span><span class="dv">Rp ${fmtAngka(parseN(r['Sales Target Month']))}</span></div>
+    <div class="drow"><span class="dk">Target YTD Month</span><span class="dv" style="color:var(--orange)">Rp ${fmtAngka(parseN(r['Sales Target YTD Month']||r['Sales Target Month']))}</span></div>
+    <div class="drow"><span class="dk">Hari Siklus</span><span class="dv">${r['Sales Hari Siklus']||'-'} hari</span></div>
+    <div class="drow"><span class="dk">Target Day</span><span class="dv" style="color:var(--orange)">Rp ${fmtAngka(parseN(r['Sales Target Day']))}</span></div>
+    <div class="drow"><span class="dk">Sales Hi</span><span class="dv hi">Rp ${fmtAngka(parseN(r['Sales Hi Val']))} / ${r['Sales Hi %']||'-'}</span></div>
+    <div class="drow"><span class="dk">Sales MTD</span><span class="dv ok">Rp ${fmtAngka(parseN(r['Sales MTD Val']))} / ${r['Sales MTD %']||'-'}</span></div>
+    <div class="drow"><span class="dk">Growth YTD</span><span class="dv">Rp ${fmtAngka(parseN(r['Sales YTD Val']))} / ${r['Sales YTD %']||'-'}</span></div>
+    <div class="dsec-title">OD / COLLECTION</div>
+    <div class="drow"><span class="dk">Target Coll/EAR</span><span class="dv">Rp ${fmtAngka(parseN(r['OD Target']))}</span></div>
+    <div class="drow"><span class="dk">Realisasi/CD</span><span class="dv ok">Rp ${fmtAngka(parseN(r['OD Realisasi']))}</span></div>
+    <div class="drow"><span class="dk">Collection%</span><span class="dv ok">${r['OD Collection %']||'-'}</span></div>
+    <div class="drow"><span class="dk">OD in Value</span><span class="dv" style="color:var(--orange)">Rp ${fmtAngka(parseN(r['OD Value']))}</span></div>
+    <div class="drow"><span class="dk">↳ Over Due%</span><span class="dv bad" style="${parseN(r['OD Overdue %'])>2?'color:#991b1b;font-weight:800':''}">${r['OD Overdue %']||'-'}</span></div>
+    ${buildPodTable(r['POD Outlets JSON']||'[]')}
+    <div style="margin-top:8px;font-size:10px;color:var(--muted2)">
+      Supervisor: ${r['Supervisor']||'-'} | Siklus: ${r['Siklus']||'-'}
+    </div>
+  </div>`;
+}
+
+// ── REKAP TOTAL HARI ──
+function renderRekapDay(data){
+  const map   = latestPerKode(data);
+  const tgl   = document.getElementById('filterDate').value;
+  const dt    = tgl ? new Date(tgl+'T00:00:00') : new Date();
+  const tglFmt = HARI[dt.getDay()]+', '+dt.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+  const n     = Object.keys(map).length;
+
+  let totSalesMTD=0, totODTarget=0, totODReal=0;
+  Object.values(map).forEach(r=>{
+    totSalesMTD += parseN(r['Sales MTD Val']);
+    totODTarget += parseN(r['OD Target']);
+    totODReal   += parseN(r['OD Realisasi']);
+  });
+  const avgColl = totODTarget>0 ? ((totODReal/totODTarget)*100).toFixed(1) : '-';
+
+  const card = document.getElementById('rekapDayCard');
+  card.innerHTML = `
+    <div class="rekap-card">
+      <div class="rekap-hd"><span style="width:7px;height:7px;background:var(--accent);border-radius:50%;display:inline-block"></span>
+        <h3>Rekap Total ${KODE.length} Salesman</h3></div>
+      <div class="total-block">
+        <div><div class="total-lbl">Total Sales MTD<br>(${n}/${KODE.length} Salesman)</div>
+          <div class="total-sub">${tglFmt}</div></div>
+        <div class="total-num">Rp<br>${fmtAngka(totSalesMTD)}</div>
+      </div>
+      <div class="divider"></div>
+      <div class="rrow"><span class="rk">Total OD Target/EAR</span><span class="rv">Rp ${fmtAngka(totODTarget)}</span></div>
+      <div class="rrow"><span class="rk">Total Realisasi Coll</span><span class="rv">Rp ${fmtAngka(totODReal)}</span></div>
+      <div class="rrow"><span class="rk">Rata-rata Collection</span><span class="rv">${avgColl}%</span></div>
+      <div class="status-banner ${n===KODE.length?'ok':'warn'}">
+        ${n===KODE.length?'✅ SEMUA DATA VALID — Rekap siap dikirim':'⚠ '+n+'/'+KODE.length+' salesman sudah laporan'}
+      </div>
+      <button class="btn-wa" onclick="genWADay()">📋 Generate Rekap WA</button>
+    </div>
+    <div id="waDayWrap"></div>`;
+}
+
+// ── SPV REPORT (By Day) ──
+function renderSpvReport(data){
+  const map    = latestPerKode(data);
+  const tgl    = document.getElementById('filterDate').value;
+  const dt     = tgl ? new Date(tgl+'T00:00:00') : new Date();
+  const tglFmt = HARI[dt.getDay()]+', '+dt.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+
+  const sv = Object.values(map)[0]?.['Supervisor']||'-';
+  const n  = Object.keys(map).length;
+
+  let totSalesHi=0, totSalesMTD=0, totODTarget=0, totODReal=0, totECHi=0, totECMTD=0;
+  Object.values(map).forEach(r=>{
+    totSalesHi  += parseN(r['Sales Hi Val']);
+    totSalesMTD += parseN(r['Sales MTD Val']);
+    totODTarget += parseN(r['OD Target']);
+    totODReal   += parseN(r['OD Realisasi']);
+    totECHi     += parseN(r['EC Hi Tk']);
+    totECMTD    += parseN(r['EC MTD Tk']);
+  });
+
+  const spvDiv = document.getElementById('spvReport');
+  spvDiv.innerHTML = `
+    <div class="rekap-card">
+      <div class="rekap-hd"><span style="width:7px;height:7px;background:var(--orange);border-radius:50%;display:inline-block"></span>
+        <h3>Laporan Supervisor — ${tglFmt}</h3></div>
+      <div class="rrow"><span class="rk">Sales Supervisor</span><span class="rv">${sv}</span></div>
+      <div class="rrow"><span class="rk">Salesman laporan</span><span class="rv">${n}/${KODE.length}</span></div>
+      <div class="rrow"><span class="rk">Siklus</span><span class="rv">${siklusAktif}</span></div>
+      <div class="divider"></div>
+      <div class="rrow"><span class="rk">Total EC Hi</span><span class="rv">${totECHi} Tk / ${pct(totECHi,EC_TGT*n)}</span></div>
+      <div class="rrow"><span class="rk">Total EC MTD</span><span class="rv">${totECMTD} Tk / ${pct(totECMTD,EC_TGT*n)}</span></div>
+      <div class="divider"></div>
+      <div class="rrow"><span class="rk">Total Sales Hi</span><span class="rv">Rp ${fmtAngka(totSalesHi)}</span></div>
+      <div class="rrow"><span class="rk">Total Sales MTD</span><span class="rv">Rp ${fmtAngka(totSalesMTD)}</span></div>
+      <div class="divider"></div>
+      <div class="rrow"><span class="rk">Total OD Target/EAR</span><span class="rv">Rp ${fmtAngka(totODTarget)}</span></div>
+      <div class="rrow"><span class="rk">Total Realisasi/CD</span><span class="rv">Rp ${fmtAngka(totODReal)}</span></div>
+      <div class="rrow"><span class="rk">Avg Collection</span><span class="rv">${totODTarget>0?((totODReal/totODTarget)*100).toFixed(1):'-'}%</span></div>
+      <button class="btn-wa" style="margin:12px 16px 14px;width:calc(100% - 32px)" onclick="genWASpv()">📋 Generate WA Supervisor</button>
+      <button class="btn-wa" style="margin:0 16px 14px;width:calc(100% - 32px)" onclick="genWAPushItem()">📋 Generate WA Push Item</button>
+      <button class="btn-wa" style="margin:0 16px 14px;width:calc(100% - 32px)" onclick="genExcelSS()">📊 Generate Excel Laporan Salesman</button>
+    </div>`;
+}
+
+// ── MTD SALESMAN TABLE ──
+function renderMTDSalesman(data, sik){
+  const map = latestPerKode(data); // latest per kode dalam range siklus
+  // Untuk MTD, aggregate semua baris per kode (ambil nilai MTD terbaru)
+  const tbl = document.getElementById('mtdSalesmanTable');
+
+  if(!Object.keys(map).length){
+    tbl.innerHTML='<div class="empty-st"><div class="ico">📭</div><p>Belum ada data MTD</p></div>';
+    return;
+  }
+
+  // Susun tabel
+  let html = `<div class="mtd-table">
+    <div class="mtd-row" style="grid-template-columns:52px 1fr 1fr 60px 60px;background:var(--card2);border-bottom:1px solid var(--border)">
+      <span class="mtd-cell hdr">Kode</span>
+      <span class="mtd-cell hdr">Sales MTD</span>
+      <span class="mtd-cell hdr">Coll/CD</span>
+      <span class="mtd-cell hdr" style="text-align:center">EC%</span>
+      <span class="mtd-cell hdr" style="text-align:center">Coll%</span>
+    </div>`;
+
+  let totSales=0, totColl=0, totTgt=0;
+  KODE.forEach(k=>{
+    const r = map[k];
+    if(!r){ html+=`<div class="mtd-row" style="grid-template-columns:52px 1fr 1fr 60px 60px">
+      <span class="mtd-cell kode">${k}</span>
+      <span class="mtd-cell" style="color:var(--muted)">—</span>
+      <span class="mtd-cell" style="color:var(--muted)">—</span>
+      <span class="mtd-cell">—</span><span class="mtd-cell">—</span></div>`; return; }
+
+    const sm = parseN(r['Sales MTD Val']);
+    const cl = parseN(r['OD Realisasi']);
+    const tg = parseN(r['OD Target']);
+    const ecPct = parseFloat(r['EC MTD %'])||0;
+    const clPct = tg>0?((cl/tg)*100):0;
+    totSales+=sm; totColl+=cl; totTgt+=tg;
+
+    html+=`<div class="mtd-row" style="grid-template-columns:52px 1fr 1fr 60px 60px">
+      <span class="mtd-cell kode">${k}</span>
+      <span class="mtd-cell num">Rp ${fmtAngka(sm)}</span>
+      <span class="mtd-cell num">Rp ${fmtAngka(cl)}</span>
+      <span class="mtd-cell" style="text-align:center;font-size:10px;color:${ecPct>=85?'var(--green)':'var(--orange)'}">
+        ${ecPct.toFixed(0)}%
+        <div class="pct-bar"><div class="pct-fill" style="width:${Math.min(ecPct,100)}%;background:${ecPct>=85?'var(--green)':'var(--orange)'}"></div></div>
+      </span>
+      <span class="mtd-cell" style="text-align:center;font-size:10px;color:${clPct>=80?'var(--green)':'var(--orange)'}">
+        ${clPct.toFixed(0)}%
+        <div class="pct-bar"><div class="pct-fill" style="width:${Math.min(clPct,100)}%;background:${clPct>=80?'var(--green)':'var(--orange)'}"></div></div>
+      </span>
+    </div>`;
+  });
+
+  // TOTAL ROW
+  const totClPct = totTgt>0?((totColl/totTgt)*100).toFixed(1):'-';
+  html+=`<div class="mtd-row" style="grid-template-columns:52px 1fr 1fr 60px 60px;background:var(--card2);border-top:1px solid var(--border)">
+    <span class="mtd-cell" style="color:var(--orange);font-weight:800;font-size:10px">TOTAL</span>
+    <span class="mtd-cell num" style="color:var(--green);font-weight:800">Rp ${fmtAngka(totSales)}</span>
+    <span class="mtd-cell num" style="color:var(--green);font-weight:800">Rp ${fmtAngka(totColl)}</span>
+    <span class="mtd-cell"></span>
+    <span class="mtd-cell" style="text-align:center;font-size:10px;color:var(--green);font-weight:800">${totClPct}%</span>
+  </div></div>`;
+
+  tbl.innerHTML = html;
+}
+
+// ── MTD SUPERVISOR ──
+function renderMTDSupervisor(data, sik){
+  // Group by tanggal → per hari hitung total
+  const byDate = {};
+  data.forEach(r=>{
+    const d = r['Tanggal']||'';
+    if(!d) return;
+    if(!byDate[d]) byDate[d]=[];
+    byDate[d].push(r);
+  });
+
+  const tbl = document.getElementById('mtdSpvTable');
+  const dates = Object.keys(byDate).sort();
+
+  if(!dates.length){
+    tbl.innerHTML='<div class="empty-st"><div class="ico">📊</div><p>Belum ada data</p></div>'; return;
+  }
+
+  let html=`<div class="mtd-table">
+    <div class="mtd-row" style="grid-template-columns:80px 1fr 1fr 60px;background:var(--card2);border-bottom:1px solid var(--border)">
+      <span class="mtd-cell hdr">Tanggal</span>
+      <span class="mtd-cell hdr">Sales Hi</span>
+      <span class="mtd-cell hdr">Coll/CD</span>
+      <span class="mtd-cell hdr" style="text-align:center">Slsm</span>
+    </div>`;
+
+  let cumSalesHi=0, cumColl=0;
+  dates.forEach(d=>{
+    const rows = byDate[d];
+    const map  = latestPerKode(rows);
+    let dayHi=0, dayColl=0;
+    Object.values(map).forEach(r=>{ dayHi+=parseN(r['Sales Hi Val']); dayColl+=parseN(r['OD Realisasi']); });
+    cumSalesHi+=dayHi; cumColl+=dayColl;
+    const n = Object.keys(map).length;
+    const dObj = new Date(d+'T00:00:00');
+    const dFmt = dObj.toLocaleDateString('id-ID',{day:'2-digit',month:'2-digit'});
+    html+=`<div class="mtd-row" style="grid-template-columns:80px 1fr 1fr 60px">
+      <span class="mtd-cell" style="font-size:10px;font-family:'Courier New'">${dFmt}</span>
+      <span class="mtd-cell num" style="font-size:11px">Rp ${fmtAngka(dayHi)}</span>
+      <span class="mtd-cell num" style="font-size:11px">Rp ${fmtAngka(dayColl)}</span>
+      <span class="mtd-cell" style="text-align:center;font-size:11px;color:${n===KODE.length?'var(--green)':'var(--orange)'}">${n}/${KODE.length}</span>
+    </div>`;
+  });
+
+  html+=`<div class="mtd-row" style="grid-template-columns:80px 1fr 1fr 60px;background:var(--card2);border-top:1px solid var(--border)">
+    <span class="mtd-cell" style="color:var(--orange);font-weight:800;font-size:10px">MTD</span>
+    <span class="mtd-cell num" style="color:var(--green);font-weight:800">Rp ${fmtAngka(cumSalesHi)}</span>
+    <span class="mtd-cell num" style="color:var(--green);font-weight:800">Rp ${fmtAngka(cumColl)}</span>
+    <span class="mtd-cell"></span>
+  </div></div>`;
+
+  html += `<div style="margin-top:12px"></div>
+    <button class="btn-wa" style="width:100%;margin:0 0 14px" onclick="genWAMTD()">📋 Generate WA MTD Supervisor</button>`;
+
+  tbl.innerHTML = html;
+}
+
+// ── GENERATE WA ──
+function genWADay(){
+  const tgl  = document.getElementById('filterDate').value;
+  const dt   = tgl ? new Date(tgl+'T00:00:00') : new Date();
+  const tglS = HARI[dt.getDay()]+', '+dt.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+
+  // Filter data hanya tanggal yang dipilih
+  const dataHariIni = tgl
+    ? allDataCache.filter(r => (r['Tanggal']||'').substring(0,10) === tgl)
+    : allDataCache;
+  const map  = latestPerKode(dataHariIni.length > 0 ? dataHariIni : allDataCache);
+
+  const sv   = Object.values(map)[0]?.['Supervisor']||'-';
+  const n    = Object.keys(map).length;
+
+  let totSalesMTD=0, totODTarget=0, totODReal=0;
+  Object.values(map).forEach(r=>{ totSalesMTD+=parseN(r['Sales MTD Val']); totODTarget+=parseN(r['OD Target']); totODReal+=parseN(r['OD Realisasi']); });
+
+  let lines='';
+  KODE.forEach(k=>{
+    const r=map[k];
+    if(r){
+      // POD outlets
+      let podLines = '';
+      try{
+        const pods = JSON.parse(r['POD Outlets JSON']||'[]');
+        if(pods.length > 0){
+          podLines = '\n      POD (' + pods.length + ' outlet):';
+          pods.forEach(p => {
+            podLines += `\n        • ${p.toko} — Rp ${fmtAngka(parseFloat(p.jumlah)||0)}`;
+            if(p.keterangan) podLines += ` (${p.keterangan})`;
+          });
+        }
+      }catch(e){}
+
+      lines+=`\n*${k}*  Sales MTD: Rp ${r['Sales MTD Val']||'-'} (${r['Sales MTD %']||'-'}%)`+
+             `\n      EC Hi: ${r['EC Hi Tk']||'-'} Tk | EC MTD: ${r['EC MTD Tk']||'-'} Tk`+
+             `\n      Item Hi: ${r['Item Hi Val']||'-'} | Item MTD: ${(r['Item MTD Val']&&!String(r['Item MTD Val']).match(/^\d{4}-\d{2}/))?r['Item MTD Val']:'-'}`+
+             `\n      Coll/CD: Rp ${r['OD Realisasi']||'-'} | OD: ${r['OD Overdue %']||'-'}%`+
+             podLines;
+    }
+    else  lines+=`\n*${k}*  _(belum laporan)_`;
+  });
+
+  const avgColl = totODTarget>0?((totODReal/totODTarget)*100).toFixed(1):'-';
+  const teks = `*Laporan Produktivitas, Sales & Collection OD*\n`+
+    `Sales Supervisor : ${sv}\n`+
+    `Tanggal : ${tglS}\n`+
+    `Laporan (${n}/${KODE.length} Salesman)\n`+
+    `${lines}\n\n`+
+    `━━━━━━━━━━━━━━━━━\n`+
+    `*REKAP TOTAL*\n`+
+    `➫ Total Sales MTD : Rp ${fmtAngka(totSalesMTD)}\n`+
+    `➫ OD Target/EAR  : Rp ${fmtAngka(totODTarget)}\n`+
+    `➫ Realisasi/CD    : Rp ${fmtAngka(totODReal)}\n`+
+    `➫ Avg Collection  : ${avgColl}%\n`+
+    `Siklus : ${siklusAktif||'-'}\n\n`+
+    `_Terimakasih_ 🙏`;
+
+  showWAPreview('waDayWrap', teks);
+}
+
+function genWASpv(){
+  const tgl  = document.getElementById('filterDate').value;
+  const dt   = tgl ? new Date(tgl+'T00:00:00') : new Date();
+  const tglS = HARI[dt.getDay()]+', '+dt.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+
+  // Filter data hanya untuk tanggal yang dipilih → ambil terbaru per kode
+  // Ini mencegah data multi-hari dijumlahkan semua
+  const dataHariIni = tgl
+    ? allDataCache.filter(r => (r['Tanggal']||'').substring(0,10) === tgl)
+    : allDataCache;
+  const map  = latestPerKode(dataHariIni.length > 0 ? dataHariIni : allDataCache);
+
+  const sv   = Object.values(map)[0]?.['Supervisor']||'-';
+  const n    = Object.keys(map).length;
+  const EC_TARGET_TOTAL = EC_TGT * n;
+
+  let totSalesHi=0, totSalesMTD=0, totSalesTgtMonth=0, totSalesTgtDay=0, totSalesTgtYTD=0;
+  let totODTarget=0, totODReal=0, totODValue=0;
+  let totECHi=0, totECMTD=0, totCallDay=0, totCallMTD=0;
+  let totItemHi=0, totItemMTD=0;
+
+  Object.values(map).forEach(r=>{
+    totSalesHi       += parseN(r['Sales Hi Val']);
+    totSalesMTD      += parseN(r['Sales MTD Val']);
+    // Target Month tersimpan dalam Rupiah penuh (×1000 saat submit)
+    // Jika nilai < 1000000 berarti data lama dalam ribuan → kalikan 1000
+    var tgtM = parseN(r['Sales Target Month']);
+    totSalesTgtMonth += tgtM > 0 && tgtM < 1000000 ? tgtM * 1000 : tgtM;
+    var tgtD = parseN(r['Sales Target Day']);
+    totSalesTgtDay   += tgtD > 0 && tgtD < 100000  ? tgtD * 1000 : tgtD;
+    var tgtY = parseN(r['Sales Target YTD Month']);
+    totSalesTgtYTD   += tgtY > 0 && tgtY < 1000000 ? tgtY * 1000 : tgtY;
+    totODTarget      += parseN(r['OD Target']);
+    totODReal        += parseN(r['OD Realisasi']);
+    totODValue       += parseN(r['OD Value']);
+    totECHi          += parseN(r['EC Hi Tk']);
+    totECMTD         += parseN(r['EC MTD Tk']);
+    totCallDay       += parseN(r['EC Call Day']);
+    totCallMTD       += parseN(r['EC Call MTD']);
+    totItemHi        += parseN(r['Item Total Hi']);
+    totItemMTD       += parseN(r['Item Total MTD']);
+  });
+
+  // Hitung %
+  // EC Hi%  = EC Hi  ÷ Call Day  (bukan ÷ EC Target)
+  // EC MTD% = EC MTD ÷ Call MTD  (bukan ÷ EC Target)
+  const ecHiPct    = totCallDay  > 0 ? ((totECHi  / totCallDay )*100).toFixed(1)+'%' : '-';
+  const ecMTDPct   = totCallMTD  > 0 ? ((totECMTD / totCallMTD)*100).toFixed(1)+'%' : '-';
+  const avgItemHi  = totECHi  > 0 ? (totItemHi  / totECHi).toFixed(2)  : '-';
+  const avgItemMTD = totECMTD > 0 ? (totItemMTD / totECMTD).toFixed(2) : '-';
+  const collPct    = totODTarget > 0 ? ((totODReal/totODTarget)*100).toFixed(1)+'%' : '-';
+  // Hitung OD Value langsung dari Target - Realisasi (lebih akurat)
+  const odValueCalc = (totODTarget > 0 || totODReal > 0) ? totODTarget - totODReal : totODValue;   // negatif = pembayaran melebihi target
+  const odPct      = totODTarget > 0 ? ((odValueCalc/totODTarget)*100).toFixed(1)+'%' : '-';
+  const salesHiPct = totSalesTgtDay   > 0 ? ((totSalesHi /totSalesTgtDay  )*100).toFixed(1)+'%' : '-';
+  const salesMTDPct= totSalesTgtMonth > 0 ? ((totSalesMTD/totSalesTgtMonth)*100).toFixed(1)+'%' : '-';
+
+  // Kumpulkan POD dari semua salesman
+  let allPodLines = '';
+  Object.entries(map).forEach(([kode, r])=>{
+    try{
+      const pods = JSON.parse(r['POD Outlets JSON']||'[]');
+      if(pods.length > 0){
+        allPodLines += `\n*${kode}* — POD (${pods.length} outlet):\n`;
+        pods.forEach((p,i)=>{
+          allPodLines += `   ${i+1}. ${p.toko} : Rp ${fmtAngka(parseFloat(p.jumlah)||0)}`;
+          if(p.keterangan) allPodLines += ` (${p.keterangan})`;
+          allPodLines += '\n';
+        });
+      }
+    }catch(e){}
+  });
+
+  const teks =
+    `*Laporan Harian Supervisor*\n`+
+    `Sales Supervisor : ${sv}\n`+
+    `Tanggal : ${tglS}\n`+
+    `Siklus : ${siklusAktif||'-'}\n`+
+    `Salesman laporan : ${n}/${KODE.length}\n\n`+
+    `➫ *EC*\n`+
+    `   Call Day    : ${totCallDay} Tk\n`+
+    `   Call MTD    : ${totCallMTD} Tk\n`+
+    `   EC Hi       : ${totECHi} Tk / ${ecHiPct}\n`+
+    `   EC MTD      : ${totECMTD} Tk / ${ecMTDPct}\n\n`+
+    `➫ *ITEM*\n`+
+    `   Total Item Hi  : ${totItemHi} pcs\n`+
+    `   Avg Item Hi    : ${avgItemHi} (÷EC Hi)\n`+
+    `   Total Item MTD : ${totItemMTD} pcs\n`+
+    `   Avg Item MTD   : ${avgItemMTD} (÷EC MTD)\n\n`+
+    `➫ *SALES*\n`+
+    `   Target Month   : Rp ${fmtAngka(totSalesTgtMonth)}\n`+
+    `   Target Day     : Rp ${fmtAngka(totSalesTgtDay)}\n`+
+    `   Sales Hi       : Rp ${fmtAngka(totSalesHi)} / ${salesHiPct}\n`+
+    `   Sales MTD      : Rp ${fmtAngka(totSalesMTD)} / ${salesMTDPct}\n\n`+
+    `➫ *OD / COLLECTION*\n`+
+    `   Target Coll/EAR : Rp ${fmtAngka(totODTarget)}\n`+
+    `   Realisasi/CD    : Rp ${fmtAngka(totODReal)}\n`+
+    `   Collection      : ${collPct}\n`+
+    `   OD in Value     : Rp ${fmtAngka(odValueCalc)}\n`+
+    `   Over Due        : ${odPct}\n`+
+    (allPodLines ? `\n➫ *POD — OUTLET TIDAK BAYAR*\n${allPodLines}` : '')+
+    `\n_Terimakasih_ 🙏`;
+
+  showWAPreview('waSpvWrap', teks);
+}
+
+// ── Data salesman dari sheet SALESMAN: daftar kode, nama, urutan ──
+function terapkanDataSalesman(d){
+  if(!d || !d.ok || !Array.isArray(d.list) || !d.list.length) return false;
+  const kodeList = d.list.map(x => String((x && typeof x==='object') ? x.kode : x).trim()).filter(Boolean);
+  KODE.length = 0; kodeList.forEach(k => KODE.push(k));
+  setTimeout(()=>{ try{ isiPilihanExcel(); }catch(e){} }, 0);
+  NAMA_SHEET   = (d.nama   && typeof d.nama==='object')   ? d.nama   : null;   // backend lama tanpa nama -> tetap nama bawaan
+  URUTAN_SHEET = (d.urutan && typeof d.urutan==='object') ? d.urutan : null;
+  SP_SHEET = (d.sp && typeof d.sp==='object') ? d.sp : {};
+  return true;
+}
+async function muatDataSalesman(){
+  try{
+    const lambat = new Promise((_,tolak)=>setTimeout(()=>tolak(new Error('timeout')), 7000));
+    const r = await Promise.race([fetch(GAS_URL+'?action=get_salesman_list'), lambat]);
+    return terapkanDataSalesman(await r.json());
+  }catch(e){ return false; }     // gagal -> dashboard tetap jalan dengan daftar bawaan
+}
+function namaSlmWA(k){ return NAMA_SHEET ? (NAMA_SHEET[k]||'') : (NAMA_SLM[k]||''); }
+let SP_SHEET = {};     // kode salesman -> Stock Point (diatur di tab Salesman)
+const spDari = k => String(SP_SHEET[k]||'').trim();
+function daftarStockPoint(kodes){             // urut sesuai kemunculan di daftar Excel; yang belum diatur di paling akhir
+  const out = []; let tanpa = false;
+  (kodes||daftarUrutanExcel()).forEach(k => { const p = spDari(k); if(!p) tanpa = true; else if(out.indexOf(p) < 0) out.push(p); });
+  if(tanpa && out.length) out.push('TANPA STOCK POINT');
+  return out;
+}
+const namaSheetSP = g => /^(sp|stock)/i.test(g) ? g : 'SP '+g;
+const spKunci = k => spDari(k) || 'TANPA STOCK POINT';
+function namaSlmExcel(k){ return NAMA_SHEET ? String(NAMA_SHEET[k]||'').toUpperCase() : (NAMA_EXCEL[k]||''); }
+function daftarUrutanExcel(){
+  if(URUTAN_SHEET){
+    return KODE.slice().sort((a,b)=>
+      ((URUTAN_SHEET[a]!==undefined?URUTAN_SHEET[a]:999) - (URUTAN_SHEET[b]!==undefined?URUTAN_SHEET[b]:999)) || (KODE.indexOf(a)-KODE.indexOf(b)));
+  }
+  return URUTAN_EXCEL.concat(KODE.filter(k => URUTAN_EXCEL.indexOf(k) < 0));
+}
+
+// ── WA: LAPORAN BY SS PUSH ITEM ZONA BIRU PLUS > 10 ──
+function genWAPushItem(){
+  const tgl  = document.getElementById('filterDate').value;
+  const dt   = tgl ? new Date(tgl+'T00:00:00') : new Date();
+  const tglS = HARI[dt.getDay()]+', '+dt.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+
+  // Hanya data tanggal yang dipilih (tidak jatuh ke tanggal lain agar tidak menyesatkan)
+  const data = tgl ? allDataCache.filter(r => (r['Tanggal']||'').substring(0,10) === tgl) : allDataCache;
+  if(!data.length){ showToast('Belum ada laporan pada tanggal ini', true); return; }
+  const map = latestPerKode(data);
+
+  // angka aman: nilai berbentuk tanggal (salah baca dari sheet) dianggap 0
+  const num  = v => { const t=String(v==null?'':v).trim(); return /^\d{4}-\d{2}-\d{2}/.test(t) ? 0 : parseN(t); };
+  const koma = (v,d) => v.toFixed(d).replace('.',',');   // 6.7 -> "6,7"
+
+  let ecHi=0, ecMTD=0, itemHi=0, itemMTD=0;
+  Object.values(map).forEach(r=>{
+    ecHi     += num(r['EC Hi Tk']);
+    ecMTD    += num(r['EC MTD Tk']);
+    itemHi   += num(r['Item Total Hi']);
+    itemMTD  += num(r['Item Total MTD']);
+  });
+  const avgDay = ecHi  > 0 ? koma(itemHi/ecHi,  1) : '-';   // Rata2 Item SS  = total item ÷ EC hari ini
+  const avgMTD = ecMTD > 0 ? koma(itemMTD/ecMTD,1) : '-';   // ITEM MTD       = total item MTD ÷ EC MTD
+
+  const baris = KODE.map((k,i)=>{
+    const r = map[k];
+    let rata = '-';
+    if(r){
+      const e = num(r['EC Hi Tk']), it = num(r['Item Total Hi']);
+      if(e > 0) rata = koma(it/e,1);
+      else { const v = parseFloat(r['Item Hi Val']); if(!isNaN(v)) rata = koma(v,1); }
+    }
+    return `${i+1}. (${k})${namaSlmWA(k) ? ' '+namaSlmWA(k) : ''} ${rata}`;
+  });
+
+  const teks =
+    `LAPORAN BY SS PUSH ITEM ZONA BIRU PLUS > 10\n\n`+
+    `${tglS}\n`+
+    `SS : ${SS_NAMA}\n\n`+
+    `JML SLM : ${KODE.length}\n`+
+    `Total EC all SLM : ${fmtAngka(ecHi)} Toko\n`+
+    `Total EC MTD all SLM : ${fmtAngka(ecMTD)} Toko\n`+
+    `Total ITEM all SLM : ${fmtAngka(itemHi)}\n`+
+    `Total ITEM MTD All SLM : ${fmtAngka(itemMTD)}\n`+
+    `Rata2 Item SS : ${avgDay}\n`+
+    `ITEM MTD : ${avgMTD}\n\n`+
+    `Nama SLM / Rata2 ITEM\n`+
+    baris.join('\n')+
+    `\n\nTerimakasih`;
+
+  showWAPreview('waSpvWrap', teks);
+}
+
+// ── EXCEL: LAPORAN PRODUKTIFITAS & OD SS ──
+// Urutan & nama sesuai template Excel (ubah di sini jika ada perubahan)
+const URUTAN_EXCEL = ['S005','S017','S016','S019','S120','S018','S121'];
+const NAMA_EXCEL = {
+  S005:'EWIN KUSWIRANDA', S017:'HARY ANGGARA A RANGKUTI', S016:'IQBAL RAMADAN',
+  S019:'SUYANTO', S120:'AGUS ARIAWAN', S018:'IRWANSYAH', S121:'ARIEF TEGUH PRIBADI'
+};
+
+// angka aman: nilai berbentuk tanggal (salah baca dari sheet) dianggap 0
+function numAman(v){ const t=String(v==null?'':v).trim(); return /^\d{4}-\d{2}-\d{2}/.test(t) ? 0 : parseN(t); }
+// target: data lama tersimpan dalam ribuan -> dikali 1000
+function targetRp(v){ const t=numAman(v); return (t>0 && t<1000000) ? t*1000 : t; }
+
+// Gabungkan laporan 1 salesman dalam rentang tanggal menjadi 1 baris:
+//  - nilai HARIAN dijumlahkan (Call, EC Hi, Item Hi, Sales Hi)
+//  - nilai KUMULATIF / posisi diambil dari laporan TERAKHIR (MTD, target, YTD, Ending AR, Current Debt, POD)
+function ringkasRentang(laporan){
+  const tg = r => String(r['Tanggal']||'').substring(0,10);
+  const urut = laporan.slice().sort((a,b) => tg(a) < tg(b) ? -1 : tg(a) > tg(b) ? 1 : 0);
+  const akhir = urut[urut.length-1], jml = f => urut.reduce((a,r) => a + numAman(r[f]), 0);
+  return Object.assign({}, akhir, {_hari:urut.length, 'EC Call Day':jml('EC Call Day'), 'EC Hi Tk':jml('EC Hi Tk'), 'Item Total Hi':jml('Item Total Hi'), 'Sales Hi Val':jml('Sales Hi Val')});
+}
+function bacaPodRow(r){
+  try{ const a = JSON.parse(String(r['POD Outlets JSON']||'[]')); return Array.isArray(a) ? a : []; }catch(e){ return []; }
+}
+
+// Susun nilai per salesman + TOTAL (= jumlah seluruh salesman) + daftar POD
+function susunDataExcelSS(map, daftar, targetMap, podExtra){
+  targetMap = targetMap || {};
+  const rows = daftar.map(k=>{
+    const r = map[k];
+    if(!r) return {kode:k, ada:false};
+    const ear = numAman(r['OD Target']), cd = numAman(r['OD Realisasi']);
+    return { kode:k, ada:true, hari:Number(r._hari)||1,
+      call:numAman(r['EC Call Day']),  callM:numAman(r['EC Call MTD']),
+      ec:numAman(r['EC Hi Tk']),       ecM:numAman(r['EC MTD Tk']),
+      itH:numAman(r['Item Total Hi']), itM:numAman(r['Item Total MTD']),
+      tM:targetRp(r['Sales Target Month']),
+      sHi:numAman(r['Sales Hi Val']),  sMTD:numAman(r['Sales MTD Val']),
+      tytd:Number((targetMap[k]||{}).tytd)||0, aop:Number((targetMap[k]||{}).aop)||0,   // Target YTD Bulan Ini & Target AOP (menu Target)
+      ear:ear, cd:cd, od:(ear-cd), odAda:!r._tanpaOd,     // OD value = Ending AR - Current Debt (boleh negatif); odAda=false -> sel OD dikosongkan
+      pod:bacaPodRow(r) };
+  });
+  rows.forEach(x=>{ if(x.ada){ x.itHEc = x.itH>0 ? x.ec : 0; x.itMEc = x.itM>0 ? x.ecM : 0; x.ytdS = x.sMTD; x.aopS = x.sMTD; } });
+  const tot = {call:0,callM:0,ec:0,ecM:0,itH:0,itM:0,tM:0,sHi:0,sMTD:0,ear:0,cd:0,od:0,itHEc:0,itMEc:0,odN:0,ytdS:0,tytd:0,aopS:0,aop:0};
+  rows.forEach(x=>{
+    if(!x.ada) return;
+    ['call','callM','ec','ecM','itH','itM','tM','sHi','sMTD','ear','cd','od','itHEc','itMEc'].forEach(f=>{ tot[f] += x[f]; });
+    if(x.odAda) tot.odN++;
+    if(x.tytd > 0){ tot.ytdS += x.ytdS; tot.tytd += x.tytd; }     // hanya salesman yang punya target
+    if(x.aop  > 0){ tot.aopS += x.aopS; tot.aop  += x.aop; }
+  });
+  // daftar POD (urut: salesman -> jatuh tempo -> kode toko). POD manual lama (tanpa detail) tetap ikut dengan total saja.
+  const pods = [];
+  rows.forEach(x=>{
+    const daftarPod = (podExtra && podExtra[x.kode]) ? podExtra[x.kode] : (x.ada ? x.pod : []);   // podExtra: POD salesman yang tidak punya baris angka
+    daftarPod.map(p=>{
+      const b = [p.b17,p.b830,p.b3160,p.b6190,p.b91360,p.b360].map(v => Number(v)||0);
+      const detail = p.src === 'args2';
+      const total = detail ? (b.reduce((a,v)=>a+v,0) || Number(p.cur)||0) : numAman(p.jumlah);   // POD manual: jumlah sudah dalam Rupiah
+      return {kode:x.kode, tokoKode:String(p.kode||''), toko:String(p.toko||''), order:String(p.order||''), due:String(p.due||''), b:b, total:total};
+    }).sort((a,c)=> (a.due < c.due ? -1 : a.due > c.due ? 1 : (a.tokoKode < c.tokoKode ? -1 : 1))).forEach(p=>pods.push(p));
+  });
+  return {rows, tot, pods};
+}
+
+// Gabungkan beberapa baris salesman (satu Stock Point) menjadi satu baris/total, aturan sama dengan TOTAL
+function gabungBarisSS(list, kode){
+  const o = {kode, ada:false, hari:1, nslm:0, call:0,callM:0,ec:0,ecM:0,itH:0,itM:0,tM:0,sHi:0,sMTD:0,ear:0,cd:0,od:0,itHEc:0,itMEc:0,odN:0,ytdS:0,tytd:0,aopS:0,aop:0,odAda:false};
+  list.forEach(x=>{
+    if(!x.ada) return;
+    o.ada = true; o.nslm++; o.hari = Math.max(o.hari, x.hari||1);
+    ['call','callM','ec','ecM','itH','itM','tM','sHi','sMTD','ear','cd','od','itHEc','itMEc'].forEach(f=>{ o[f] += x[f]; });
+    if(x.odAda){ o.odN++; o.odAda = true; }
+    if(x.tytd > 0){ o.ytdS += x.ytdS; o.tytd += x.tytd; }
+    if(x.aop  > 0){ o.aopS += x.aopS; o.aop  += x.aop; }
+  });
+  if(!o.nslm) o.nslm = list.length;
+  return o;
+}
+// Persen & rata-rata (dihitung dari nilai barisnya; untuk TOTAL dari jumlah total)
+function turunanSS(x){
+  const bagi = (a,b)=> b>0 ? a/b : null;
+  return { ecP:bagi(x.ec,x.call), ecMP:bagi(x.ecM,x.callM),
+           itHAvg:bagi(x.itH,x.itHEc), itMAvg:bagi(x.itM,x.itMEc),
+           mtdP:bagi(x.sMTD,x.tM), odP:bagi(x.od,x.ear),
+           // vs Target YTD / VS AOP = selisih Sales MTD terhadap target, dan persen selisihnya
+           vsYtd:(x.tytd>0 ? x.ytdS - x.tytd : null), vsYtdP:(x.tytd>0 ? (x.ytdS - x.tytd)/x.tytd : null),
+           vsAop:(x.aop>0  ? x.aopS - x.aop  : null), vsAopP:(x.aop>0  ? (x.aopS - x.aop)/x.aop   : null) };
+}
+function tglIdn(iso){ const p = String(iso||'').split('-'); return p.length===3 ? p[2]+'/'+p[1]+'/'+p[0] : ''; }
+
+// Bangun workbook: 4 tabel dalam satu sheet (Produktifitas Item & EC, Sales, OD, POD Tidak Bayar)
+// Warna: latar sel memakai palet modern per tabel; angka, huruf, dan garis tabel tetap HITAM.
+function bangunWorkbookSS(ExcelJS, c){
+  const wb = c.wb || new ExcelJS.Workbook();
+  wb.creator = 'EFG Digital';
+  const ws = wb.addWorksheet(c.sheetName || 'Laporan SS', {pageSetup:{orientation:'landscape', fitToPage:true, fitToWidth:1, fitToHeight:0, paperSize:9}});
+  const n = c.rows.length, pods = c.pods || [];
+  const HITAM = {argb:'FF000000'};
+  const thin = {style:'thin', color:HITAM};
+  const BORDER = {top:thin, left:thin, bottom:thin, right:thin};
+  const FONT = (b,sz)=>({name:'Calibri', size:sz||11, bold:!!b, color:HITAM});
+  const CEN  = {horizontal:'center', vertical:'middle', wrapText:true};
+  const NUM='#,##0', PCT='0.0%', AVG='0.00';
+  const FILL = argb => ({type:'pattern', pattern:'solid', fgColor:{argb:argb}});
+  // palet pastel modern (teks hitam tetap terbaca jelas)
+  const PAL = {
+    t1:{judul:'FFA5B4FC', head:'FFC7D2FE', total:'FFE0E7FF', band:'FFF5F7FF', ss:'FFE0E7FF'},   // indigo
+    t2:{judul:'FF6EE7B7', head:'FFA7F3D0', total:'FFD1FAE5', band:'FFF0FDF9', ss:'FFD1FAE5'},   // zamrud
+    t3:{judul:'FFFCD34D', head:'FFFDE68A', total:'FFFEF3C7', band:'FFFFFBEB', ss:'FFFEF3C7'},   // amber
+    t4:{judul:'FFFDA4AF', head:'FFFECDD3', total:'FFFFE4E6', band:'FFFFF5F6', ss:'FFFFE4E6'}    // mawar
+  };
+  const PUTIH = 'FFFFFFFF';
+  // Rupiah ditampilkan tanpa 3 angka di belakang (160.520.000 -> 160.520); nilai negatif tetap negatif
+  const rb = v => (v===null || v===undefined || v==='') ? null : Math.round(v/1000);
+
+  const SPON = !!c.grup;       // mode Stock Point: kolom STOK POINT setelah KODE, baris dikelompokkan per Stock Point
+  const LEB = [12,40,14.4,16,13,13,12,13,10,13,13,12,13,13,14];
+  (SPON ? [12,40,14.4,19].concat(LEB.slice(3)) : LEB).forEach((w,i)=>{ ws.getColumn(i+1).width = w; });
+
+  const KM = SPON ? (k => k===4 ? 3 : k) : (k => k > 3 ? k-1 : k);     // kolom SIKLUS dihapus; mode Stock Point menyisipkan kolom STOK POINT di D
+  const mg = (r1,c1,r2,c2) => ws.mergeCells(r1,KM(c1),r2,KM(c2));
+  // warna huruf: EC Hi (per hari) & Item (rata-rata). Hijau/kuning/merah muda/merah pekat/biru sesuai aturan supervisor
+  const WARNA = {hijau:'FF15803D', kuning:'FFC79100', merahMuda:'FFEC4899', merahPekat:'FF991B1B', biru:'FF1D4ED8'};
+  const warnaEC = v => (v===null||v===undefined||isNaN(v)) ? null : (v>=25 ? WARNA.hijau : v>=23 ? WARNA.kuning : v>=21 ? WARNA.merahMuda : WARNA.merahPekat);
+  const warnaItem = v => (v===null||v===undefined||isNaN(v)) ? null : (v>=10 ? WARNA.biru : v>=9 ? WARNA.hijau : v>=8 ? WARNA.kuning : v>=6 ? WARNA.merahMuda : WARNA.merahPekat);
+  const sikPendek = String(c.siklus||'').replace(/\s*\d{4}\s*$/,'').trim();
+  function warnaBaris(r, dari, sampai, argb){ for(let k=dari;k<=sampai;k++){ if(k===3) continue; ws.getCell(r,KM(k)).fill = FILL(argb); } if(SPON && dari<=4) ws.getCell(r,4).fill = FILL(argb); }
+  function judul(r, teks, sampaiKol, P){
+    ws.mergeCells(r,1,r,Math.max(sampaiKol,8));
+    const ce = ws.getCell(r,1); ce.value = teks; ce.font = FONT(true,14); ce.fill = FILL(P.judul);
+    ce.alignment = {horizontal:'center', vertical:'middle'};
+    ws.getRow(r).height = 24;
+  }
+  function hariTgl(r){
+    const a = ws.getCell(r,1), b = ws.getCell(r,2);
+    a.value = 'Hari/Tgl'; a.font = FONT(true);
+    const teksTgl = ': '+c.tglS+(sikPendek ? ' ('+sikPendek+')' : '')+(c.sumber ? '   |   Sumber: '+c.sumber : '');
+    b.value = teksTgl; b.font = FONT(true);
+    if(teksTgl.length > 40){ b.alignment = {vertical:'middle', wrapText:true}; ws.getRow(r).height = 32; }
+    const w = ws.getCell(r,3); w.value = 'WEEK: '+(c.week===undefined||c.week===null ? '' : c.week); w.font = FONT(true);
+    w.alignment = {horizontal:'center', vertical:'middle'};
+  }
+  function header(r, kolom, P){
+    kolom = kolom.filter((_,i)=>i!==2);          // buang judul kolom SIKLUS
+    if(SPON) kolom.splice(3,0,'STOK POINT');
+    kolom.forEach((h,i)=>{ const ce = ws.getCell(r,i+1); ce.value = h; ce.font = FONT(true); ce.alignment = CEN; ce.border = BORDER; ce.fill = FILL(P.head); });
+    ws.getRow(r).height = 22;
+  }
+  function isi(r, col, val, fmt, bold, warna){
+    if(col === 3) return;                         // kolom SIKLUS dihapus (siklus ada di baris Hari/Tgl)
+    const ce = ws.getCell(r,KM(col));
+    if(val!==null && val!==undefined && val!=='') ce.value = val;
+    ce.font = warna ? {name:'Calibri', size:11, bold:true, color:{argb:warna}} : FONT(bold); ce.alignment = CEN; ce.border = BORDER;
+    if(fmt) ce.numFmt = fmt;
+  }
+  function isiSP(r, val){ const ce = ws.getCell(r,4); if(val!==null && val!==undefined && val!=='') ce.value = val; ce.font = FONT(false); ce.alignment = CEN; ce.border = BORDER; }
+  function blokSS(r1, r2, P){          // kolom SS digabung vertikal
+    for(let r=r1; r<=r2; r++){ ws.getCell(r,1).border = BORDER; ws.getCell(r,1).fill = FILL(P.ss); }
+    if(r2 > r1) ws.mergeCells(r1,1,r2,1);
+    const ce = ws.getCell(r1,1); ce.value = c.ss; ce.font = FONT(true); ce.alignment = CEN;
+  }
+  function kosong(r, dari, sampai){ for(let k=dari;k<=sampai;k++) isi(r,k,null); }
+  function identitas(r, x){ isi(r,2,c.nama[x.kode]||x.kode); isi(r,4,x.kode); if(SPON) isiSP(r, c.spDari ? c.spDari(x.kode) : ''); }
+  function barisTotal(r, label){ isi(r,2,label||'TOTAL',null,true); isi(r,4,null); if(SPON) isiSP(r,null); ws.getCell(r,1).border = BORDER; }
+  const band = (i,P) => (i % 2 ? P.band : PUTIH);
+
+  // Susunan baris: biasa = salesman lalu TOTAL; mode Stock Point = per Stock Point (salesman + TOTAL) lalu TOTAL SS
+  const ENT = [];
+  if(SPON){ c.grup.forEach(g => { g.rows.forEach(x => ENT.push({t:'row', x})); ENT.push({t:'tot', tot:g.tot, label:'TOTAL'}); }); ENT.push({t:'tot', tot:c.tot, label:'TOTAL SS', akhir:true}); }
+  else { c.rows.forEach(x => ENT.push({t:'row', x})); ENT.push({t:'tot', tot:c.tot, label:'TOTAL', akhir:true}); }
+  const NR = ENT.length;
+  // tulis satu tabel: isiSlm(r,x) mengisi nilai salesman, isiTot(r,T) mengisi nilai total
+  function tabel(d, P, L, dataAwal, isiSlm, isiTot){
+    let idx = 0;
+    ENT.forEach((e,k)=>{
+      const r = d+k;
+      if(e.t === 'row'){ identitas(r,e.x); if(e.x.ada) isiSlm(r,e.x); else kosong(r,dataAwal,L); warnaBaris(r,2,L,band(idx++,P)); }
+      else { barisTotal(r, e.label); isiTot(r,e.tot); warnaBaris(r,1,L,P.total); }
+    });
+    blokSS(d, SPON ? d+NR-1 : d+NR-2, P);
+    return d+NR;
+  }
+
+  /* ===== TABEL 1: PRODUKTIFITAS ITEM & EC ===== */
+  { const P = PAL.t1, L = 12, d1 = 4;
+    judul(1, 'LAPORAN PRODUKTIFITAS ITEM & EC SS '+c.ss+(c.judulTambah||''), 3, P);
+    hariTgl(2);
+    header(3, ['SS','NAMA SLM','SIKLUS','KODE','CALL','Call Mtd','EC HI','%','EC Mtd','%','Item Hi','Item Mtd'], P);
+    c._t1 = tabel(d1, P, L, 5, (r,x)=>{ const t = turunanSS(x);
+        const hr = (x.hari||1), wE = warnaEC(x.ec/hr), wEM = warnaEC(t.ecMP===null ? null : t.ecMP*(x.call/hr)), wIh = warnaItem(t.itHAvg), wIm = warnaItem(t.itMAvg);
+        isi(r,5,x.call,NUM); isi(r,6,x.callM,NUM); isi(r,7,x.ec,NUM,false,wE); isi(r,8,t.ecP,PCT,false,wE);
+        isi(r,9,x.ecM,NUM,false,wEM);  isi(r,10,t.ecMP,PCT,false,wEM);
+        isi(r,11,t.itHAvg,AVG,false,wIh); isi(r,12,t.itMAvg,AVG,false,wIm);
+      }, (r,T)=>{ const t = turunanSS(T);
+        isi(r,5,T.call,NUM,true); isi(r,6,T.callM,NUM,true); isi(r,7,T.ec,NUM,true); isi(r,8,t.ecP,PCT,true);
+        isi(r,9,T.ecM,NUM,true);  isi(r,10,t.ecMP,PCT,true);
+        isi(r,11,t.itHAvg,AVG,true); isi(r,12,t.itMAvg,AVG,true); });
+  }
+
+  /* ===== TABEL 2: SALES (+ vs Target YTD, VS AOP) ===== */
+  const j2 = c._t1+1, d2 = j2+3;
+  { const P = PAL.t2, L = 12;
+    judul(j2, 'LAPORAN SALES SS '+c.ss+(c.judulTambah||''), 2, P);
+    hariTgl(j2+1);
+    header(j2+2, ['SS','NAMA SLM','SIKLUS','KODE','Target 2026','Sales hi','MTD','%','vs Target YTD','%','VS AOP','%'], P);
+    const vals = (r,x,b)=>{ const t = turunanSS(x);
+      isi(r,5,x.tM ? rb(x.tM) : null,NUM,b); isi(r,6,rb(x.sHi),NUM,b); isi(r,7,rb(x.sMTD),NUM,b); isi(r,8,t.mtdP,PCT,b);
+      isi(r,9,rb(t.vsYtd),NUM,b); isi(r,10,t.vsYtdP,PCT,b); isi(r,11,rb(t.vsAop),NUM,b); isi(r,12,t.vsAopP,PCT,b); };
+    c._t2 = tabel(d2, P, L, 5, (r,x)=>vals(r,x,false), (r,T)=>vals(r,T,true));
+  }
+
+  /* ===== TABEL 3: OD ===== */
+  const j3 = c._t2+1, d3 = j3+3;
+  { const P = PAL.t3, L = 8;
+    judul(j3, 'LAPORAN OD SS '+c.ss+(c.judulTambah||''), 2, P);
+    hariTgl(j3+1);
+    header(j3+2, ['SS','NAMA SLM','SIKLUS','KODE','Ending AR','Current Debt','OD value','%'], P);
+    const merah = t => (t.odP!==null&&t.odP>0.02) ? WARNA.merahPekat : null;
+    c._t3 = tabel(d3, P, L, 5, (r,x)=>{
+        if(!x.odAda){ kosong(r,5,L); return; }
+        const t = turunanSS(x); isi(r,5,rb(x.ear),NUM); isi(r,6,rb(x.cd),NUM); isi(r,7,rb(x.od),NUM); isi(r,8,t.odP,PCT,false,merah(t));
+      }, (r,T)=>{ if(T.odN > 0){ const t = turunanSS(T); isi(r,5,rb(T.ear),NUM,true); isi(r,6,rb(T.cd),NUM,true); isi(r,7,rb(T.od),NUM,true); isi(r,8,t.odP,PCT,true,merah(t)); } else kosong(r,5,L); });
+  }
+
+  /* ===== TABEL 4: POD TIDAK BAYAR (dari ARGS2 / isian salesman) ===== */
+  { const P = PAL.t4, L = 16, j4 = c._t3+1, d4 = j4+3, m = Math.max(pods.length, 1), t4 = d4+m;
+    judul(j4, 'LAPORAN POD TIDAK BAYAR SS '+c.ss+(c.judulTambah||''), 2, P);
+    hariTgl(j4+1);
+    header(j4+2, ['SS','NAMA SLM','SIKLUS','KODE','CODE TOKO','NAMA TOKO','','ORDER DATE','DUE DATE','1-7','8-30','31-60','61-90','91-360','>360','TOTAL'], P);
+    mg(j4+2,6,j4+2,7);
+    if(pods.length){
+      pods.forEach((p,i)=>{
+        const r = d4+i;
+        isi(r,2,c.nama[p.kode]||p.kode); isi(r,4,p.kode); if(SPON) isiSP(r, c.spDari ? c.spDari(p.kode) : '');
+        isi(r,5,p.tokoKode||null); isi(r,6,p.toko); isi(r,7,null);
+        isi(r,8,tglIdn(p.order)||null); isi(r,9,tglIdn(p.due)||null);
+        p.b.forEach((v,k)=>{ isi(r,10+k, v ? rb(v) : null, NUM); });
+        isi(r,16,rb(p.total),NUM);
+        warnaBaris(r,2,L,band(i,P));
+        mg(r,6,r,7);
+      });
+    } else {
+      isi(d4,2,'Tidak ada outlet tidak bayar'); kosong(d4,3,L); warnaBaris(d4,2,L,PUTIH); mg(d4,2,d4,L);
+    }
+    barisTotal(t4, SPON ? 'TOTAL SS' : 'TOTAL'); kosong(t4,5,9);
+    for(let k=0;k<6;k++){ const sum = pods.reduce((a,p)=>a+p.b[k],0); isi(t4,10+k, sum ? rb(sum) : null, NUM, true); }
+    isi(t4,16, rb(pods.reduce((a,p)=>a+p.total,0)), NUM, true);
+    warnaBaris(t4,1,L,P.total);
+    blokSS(d4, d4+m-1, P);
+  }
+
+  return wb;
+}
+
+// Siklus untuk sebuah tanggal = siklus yang rentang tanggalnya mencakup tanggal itu
+// (jadi tanggal lama otomatis memakai siklus lamanya, bukan siklus hari ini)
+function siklusUntukTanggal(tgl){
+  for(const s of (siklusCache||[])){
+    const mulai = String(s[1]||'').substring(0,10), akhir = String(s[2]||'').substring(0,10);
+    if(mulai && akhir && tgl >= mulai && tgl <= akhir) return String(s[0]).trim();
+  }
+  return '';
+}
+// cadangan: nama siklus yang paling banyak tercatat di laporan tanggal tsb
+function siklusTerbanyak(rows){
+  const h = {};
+  rows.forEach(r=>{ const v = String(r['Siklus']||'').trim();
+    if(v && !/^\d{4}-\d{2}-\d{2}/.test(v)) h[v] = (h[v]||0)+1; });
+  const k = Object.keys(h).sort((a,b)=>h[b]-h[a]);
+  return k.length ? k[0] : '';
+}
+
+// muat library Excel (ExcelJS) sekali saja, dengan 2 sumber cadangan
+async function muatExcelJS(){
+  if(window.ExcelJS) return;
+  const sumber = ['https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js',
+                  'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js'];
+  for(const src of sumber){
+    try{
+      await new Promise((ok,gagal)=>{
+        const s = document.createElement('script'); s.src = src;
+        s.onload = ok; s.onerror = ()=>gagal(new Error('x')); document.head.appendChild(s);
+      });
+      if(window.ExcelJS) return;
+    }catch(e){}
+  }
+  throw new Error('Library Excel gagal dimuat — cek koneksi internet lalu coba lagi');
+}
+
+async function genExcelSS(){
+  try{
+    // rentang tanggal mengikuti filter di layar: "Tanggal Spesifik" = 1 hari, "Rentang" = dari-sampai
+    const now = new Date();
+    const hariIni = now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+    let dari, sampai;
+    if(filterMode === 'rentang'){
+      dari = document.getElementById('filterDari').value; sampai = document.getElementById('filterSampai').value;
+      if(!dari || !sampai){ showToast('Isi tanggal dari dan sampai dulu', true); return; }
+      if(dari > sampai){ showToast('Tanggal dari tidak boleh lebih besar dari sampai', true); return; }
+    } else { dari = sampai = (document.getElementById('filterDate').value || hariIni); }
+    const data = allDataCache.filter(r => { const t = (r['Tanggal']||'').substring(0,10); return t >= dari && t <= sampai; });
+    if(!data.length){ showToast('Belum ada laporan '+(dari===sampai ? 'tanggal '+dari : dari+' s/d '+sampai)+' — pilih tanggalnya lalu tekan Tampilkan dulu', true); return; }
+    await buatExcelDariData(dari, sampai, data, daftarUrutanExcel(), 'Laporan_SS_'+String(SS_NAMA).toUpperCase());
+  }catch(e){
+    showToast('Gagal membuat Excel: '+e.message, true);
+  }
+}
+
+// ══════════════════════════════════════════════════════════════
+// WEEK (minggu ke-berapa di dalam siklus) + EXCEL PER SALESMAN / SIKLUS
+// ══════════════════════════════════════════════════════════════
+function infoSiklus(nama){ return (siklusCache||[]).find(s => String(s[0]).trim() === String(nama||'').trim()) || null; }
+function weekOtomatis(tgl, mulai){          // blok 7 hari dihitung dari tanggal mulai siklus
+  const d = Math.round((Date.parse(tgl+'T00:00:00') - Date.parse(mulai+'T00:00:00'))/86400000);
+  return d < 0 ? 1 : Math.floor(d/7)+1;
+}
+// Nomor week kalender yang diisi supervisor per siklus, mis. "48,49,50,51,52" atau "48-52" (1 angka = week awal, lanjut otomatis).
+function daftarWeek(str){
+  const out=[];
+  String(str==null?'':str).split(/[,;\s]+/).forEach(p=>{
+    const m = p.match(/^(\d+)\s*[-–]\s*(\d+)$/);
+    if(m){ for(let i=+m[1]; i<=+m[2] && out.length<60; i++) out.push(i); }
+    else if(/^\d+$/.test(p)) out.push(+p);
+  });
+  return out;
+}
+const normWeek = str => daftarWeek(str).join(',');
+// Week untuk sebuah tanggal: blok 7 hari dari tanggal mulai siklus -> urutan ke-n di daftar week siklus itu.
+function weekUntuk(tgl, sik){
+  const s = infoSiklus(sik); if(!s || !s[1]) return '';
+  const idx = weekOtomatis(tgl, s[1]) - 1, L = daftarWeek(s[3]);
+  if(!L.length) return idx + 1;
+  return idx < L.length ? L[idx] : L[L.length-1] + (idx - L.length + 1);
+}
+// Daftar blok week dalam satu siklus: [{no, dari, sampai}]
+function blokWeekSiklus(nama){
+  const s = infoSiklus(nama); if(!s || !s[1] || !s[2]) return [];
+  const out = []; let d = new Date(s[1]+'T00:00:00'); const akhir = new Date(s[2]+'T00:00:00'); const iso = x => x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+  while(d <= akhir && out.length < 12){
+    const e = new Date(d); e.setDate(e.getDate()+6); const sd = e > akhir ? akhir : e;
+    out.push({no: weekUntuk(iso(d), nama), dari: iso(d), sampai: iso(sd)}); d = new Date(sd); d.setDate(d.getDate()+1);
+  }
+  return out;
+}
+async function simpanWeek(){
+  const nama = document.getElementById('weekSiklus').value, w = document.getElementById('weekNilai').value.trim();
+  if(!nama || !daftarWeek(w).length){ showToast('Pilih siklus dan isi nomor week, cth 48,49,50,51,52', true); return; }
+  try{
+    const r = await fetch(GAS_URL,{method:'POST',body:JSON.stringify({action:'set_week',password:pw,nama_siklus:nama,week:normWeek(w)})});
+    const d = await r.json();
+    if(d.ok){ showToast('✓ '+d.msg); loadSiklus(); } else showToast(d.msg,true);
+  }catch(e){ showToast('Koneksi gagal',true); }
+}
+
+function isiPilihanExcel(){
+  const sl = document.getElementById('xsSlm'); if(!sl) return;
+  const cur = sl.value;
+  sl.innerHTML = '<option value="SEMUA">Semua salesman + Supervisor</option><option value="SPV">Supervisor saja</option>' +
+    daftarUrutanExcel().map(k => '<option value="'+k+'">'+k+' — '+(namaSlmExcel(k)||'')+'</option>').join('');
+  if(cur) sl.value = cur;
+  const ss = document.getElementById('xsSiklus');
+  if(ss){ const c2 = ss.value; ss.innerHTML = (siklusCache||[]).slice().reverse().map(s => '<option value="'+escAttr(s[0])+'">'+escAttr(s[0])+(s[1]?' ('+s[1]+' → '+s[2]+')':'')+'</option>').join('');
+    ss.value = c2 || siklusAktif || ''; if(!ss.value && ss.options.length) ss.selectedIndex = 0; isiPilihanWeek(); }
+  const wk = document.getElementById('weekSiklus');
+  if(wk){ const c3 = wk.value; wk.innerHTML = (siklusCache||[]).slice().reverse().map(s => '<option value="'+escAttr(s[0])+'">'+escAttr(s[0])+'</option>').join(''); wk.value = c3 || siklusAktif || ''; if(!wk.value && wk.options.length) wk.selectedIndex = 0; }
+  const t = document.getElementById('xsTgl'); if(t && !t.value) t.value = (document.getElementById('filterDate')||{}).value || new Date().toISOString().slice(0,10);
+}
+function isiPilihanWeek(){
+  const sel = document.getElementById('xsWeek'), sk = document.getElementById('xsSiklus'); if(!sel || !sk) return;
+  const cur = sel.value; const pend = iso => new Date(iso+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short'});
+  sel.innerHTML = blokWeekSiklus(sk.value).map((b,i) => '<option value="'+i+'">WEEK '+b.no+'  ('+pend(b.dari)+' – '+pend(b.sampai)+')</option>').join('');
+  if(cur && sel.querySelector('option[value="'+cur+'"]')) sel.value = cur;
+}
+function xsUbahMode(){
+  const m = document.getElementById('xsMode').value;
+  document.getElementById('xsBoxTgl').style.display     = m==='tgl' ? '' : 'none';
+  document.getElementById('xsBoxRentang').style.display = (m==='rentang'||m==='rentangTotal') ? 'flex' : 'none';
+  document.getElementById('xsBoxSiklus').style.display  = (m==='siklus'||m==='week') ? '' : 'none';
+  document.getElementById('xsBoxWeek').style.display    = m==='week' ? '' : 'none';
+  isiPilihanExcel();
+}
+
+async function ambilDataRekap(dari, sampai){
+  const r = await fetch(GAS_URL,{method:'POST',body:JSON.stringify({action:'get_rekap',password:pw,tgl_dari:dari,tgl_sampai:sampai})});
+  const d = await r.json();
+  if(!d.ok) throw new Error(d.msg||'Gagal mengambil data');
+  return d.data||[];
+}
+async function ambilTargetMap(sik){
+  const targetMap = {};
+  try{
+    const dt = await (await fetch(GAS_URL+'?action=get_all_targets&siklus='+encodeURIComponent(sik))).json();
+    (dt.targets||[]).forEach(t => { targetMap[String(t.kode).trim().toUpperCase()] = {tytd:parseN(t.ytd_bulan_target)||0, aop:parseN(t.target_aop)||0}; });
+  }catch(e){}
+  return targetMap;
+}
+function unduhWorkbook(buf, namaFile){
+  const blob = new Blob([buf], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = namaFile;
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+const fTglIdn = iso => new Date(iso+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+
+// Excel 4 tabel (tanggal / rentang tanggal) dari data & daftar salesman yang diberikan
+async function buatExcelDariData(dari, sampai, data, daftar, awalanFile){
+  const tglS = dari === sampai ? HARI[new Date(dari+'T00:00:00').getDay()]+', '+fTglIdn(dari) : fTglIdn(dari)+' s/d '+fTglIdn(sampai);
+  const sik = siklusUntukTanggal(sampai) || siklusTerbanyak(data) || String(siklusAktif||'').trim();
+  const perKode = {};
+  data.forEach(r => { const k = String(r['Kode Salesman']||'').trim().toUpperCase(); (perKode[k] = perKode[k] || []).push(r); });
+  const map = {}; Object.keys(perKode).forEach(k => { map[k] = ringkasRentang(perKode[k]); });
+  const targetMap = await ambilTargetMap(sik);
+  const namaMap = {}; daftar.forEach(k => { namaMap[k] = namaSlmExcel(k); });
+  const {rows, tot, pods} = susunDataExcelSS(map, daftar, targetMap);
+  showToast('Menyiapkan file Excel...');
+  await muatExcelJS();
+  const dasar = {nama:namaMap, ss:String(SS_NAMA).toUpperCase(), siklus:sik, tglS, week:weekUntuk(sampai, sik), spDari: k => spDari(k) || 'TANPA STOCK POINT'};
+  const namaGrup = daftar.length > 1 ? daftarStockPoint(daftar) : [];
+  let wb;
+  if(namaGrup.length){
+    // Satu sheet: kolom STOK POINT setelah KODE; per Stock Point = baris salesman + TOTAL; ditutup TOTAL SS
+    const grup = namaGrup.map(g => { const anggota = rows.filter(x => spKunci(x.kode) === g); return {nama:g, rows:anggota, tot:gabungBarisSS(anggota,g)}; });
+    const urutG = {}; namaGrup.forEach((g,i)=>{ urutG[g]=i; });
+    const podsUrut = pods.map((p,i)=>({p,i})).sort((a,b)=> (urutG[spKunci(a.p.kode)]-urutG[spKunci(b.p.kode)]) || (a.i-b.i)).map(o=>o.p);
+    wb = bangunWorkbookSS(window.ExcelJS, Object.assign({}, dasar, {rows, tot, pods:podsUrut, grup}));
+  } else {
+    wb = bangunWorkbookSS(window.ExcelJS, Object.assign({}, dasar, {rows, tot, pods}));
+  }
+  unduhWorkbook(await wb.xlsx.writeBuffer(), awalanFile+'_'+(dari===sampai ? dari : dari+'_sd_'+sampai)+'.xlsx');
+  showToast('✓ Excel dibuat — cek folder Download');
+}
+
+async function genExcelPerSalesman(){
+  try{
+    isiPilihanExcel();
+    const pilih = document.getElementById('xsSlm').value, mode = document.getElementById('xsMode').value;
+    if(mode === 'siklus' || mode === 'week' || mode === 'rentang'){
+      let nama, mulai, akhir, labelTotal, awal, weekPilih = null;
+      if(mode === 'rentang'){
+        mulai = document.getElementById('xsDari').value; akhir = document.getElementById('xsSampai').value;
+        if(!mulai || !akhir){ showToast('Isi tanggal dari dan sampai', true); return; }
+        if(mulai > akhir){ showToast('Tanggal dari tidak boleh lebih besar dari sampai', true); return; }
+        nama = siklusUntukTanggal(akhir) || siklusUntukTanggal(mulai) || String(siklusAktif||'').trim(); labelTotal = 'TOTAL RENTANG'; awal = 'Laporan_Harian_'+mulai+'_sd_'+akhir;
+      } else {
+        nama = document.getElementById('xsSiklus').value; const s = infoSiklus(nama);
+        if(!s || !s[1] || !s[2]){ showToast('Pilih siklus yang punya tanggal mulai & akhir', true); return; }
+        mulai = s[1]; akhir = s[2];
+        if(mode === 'week'){
+          const b = blokWeekSiklus(nama)[+document.getElementById('xsWeek').value];
+          if(!b){ showToast('Pilih week dulu', true); return; }
+          mulai = b.dari; akhir = b.sampai; weekPilih = b.no; labelTotal = ''; awal = 'Laporan_WEEK_'+b.no+'_'+nama.replace(/[^A-Za-z0-9]+/g,'_');
+        } else { labelTotal = 'TOTAL SIKLUS'; awal = 'Laporan_Siklus_'+nama.replace(/[^A-Za-z0-9]+/g,'_'); }
+      }
+      showToast('Mengambil data...');
+      const data = await ambilDataRekap(mulai, akhir);
+      if(!data.length){ showToast('Belum ada laporan pada periode itu', true); return; }
+      const targetMap = await ambilTargetMap(nama);
+      await muatExcelJS();
+      const kodes = pilih==='SEMUA' ? daftarUrutanExcel() : pilih==='SPV' ? [] : [pilih];
+      const namaMap = {}; daftarUrutanExcel().forEach(k => { namaMap[k] = namaSlmExcel(k); });
+      const sInfo = infoSiklus(nama), weekTxt = sInfo && daftarWeek(sInfo[3]).length ? 'WEEK '+daftarWeek(sInfo[3]).join(', ') : '';
+      const wb = bangunWorkbookSiklus(window.ExcelJS, {siklus: mode==='rentang' ? 'Rentang tanggal' : nama, mulai, akhir, data, kodes, spv:(pilih==='SEMUA'||pilih==='SPV'),
+        nama:namaMap, daftarSemua:daftarUrutanExcel(), ss:String(SS_NAMA).toUpperCase(), weekManual:weekTxt, targetMap, labelTotal, grupSP:daftarStockPoint(daftarUrutanExcel()), spDari,
+        weekFn: t => weekUntuk(t, siklusUntukTanggal(t) || nama) });
+      unduhWorkbook(await wb.xlsx.writeBuffer(), awal+'_'+(pilih==='SEMUA'?'SPV_dan_Semua_Salesman':pilih==='SPV'?'Supervisor':pilih)+'.xlsx');
+      showToast('✓ Excel dibuat — cek folder Download');
+      return;
+    }
+    let dari, sampai;
+    if(mode === 'rentangTotal'){
+      dari = document.getElementById('xsDari').value; sampai = document.getElementById('xsSampai').value;
+      if(!dari || !sampai){ showToast('Isi tanggal dari dan sampai', true); return; }
+      if(dari > sampai){ showToast('Tanggal dari tidak boleh lebih besar dari sampai', true); return; }
+    } else {
+      dari = sampai = document.getElementById('xsTgl').value;
+      if(!dari){ showToast('Pilih tanggal dulu', true); return; }
+    }
+    showToast('Mengambil data...');
+    let data = await ambilDataRekap(dari, sampai);
+    const daftar = (pilih==='SEMUA'||pilih==='SPV') ? daftarUrutanExcel() : [pilih];
+    if(daftar.length === 1) data = data.filter(r => String(r['Kode Salesman']||'').trim().toUpperCase() === daftar[0]);
+    if(!data.length){ showToast('Belum ada laporan '+(dari===sampai?'tanggal '+dari:dari+' s/d '+sampai)+(daftar.length===1?' untuk '+daftar[0]:''), true); return; }
+    await buatExcelDariData(dari, sampai, data, daftar, daftar.length===1 ? 'Laporan_'+daftar[0] : 'Laporan_SS_'+String(SS_NAMA).toUpperCase());
+  }catch(e){ showToast('Gagal membuat Excel: '+e.message, true); }
+}
+
+// Excel 1 SIKLUS: 1 baris per tanggal, dipisah per WEEK. Sheet SUPERVISOR (jumlah semua salesman) + 1 sheet per salesman.
+function bangunWorkbookSiklus(ExcelJS, cfg){
+  const wb = new ExcelJS.Workbook(); wb.creator = 'EFG Digital';
+  const HITAM = {argb:'FF000000'}, thin = {style:'thin', color:HITAM}, BORDER = {top:thin,left:thin,bottom:thin,right:thin};
+  const FILL = argb => ({type:'pattern', pattern:'solid', fgColor:{argb}});
+  const CEN = {horizontal:'center', vertical:'middle', wrapText:true};
+  const NUM='#,##0', PCT='0.0%', AVG='0.00';
+  const WARNA = {hijau:'FF15803D', kuning:'FFC79100', merahMuda:'FFEC4899', merahPekat:'FF991B1B', biru:'FF1D4ED8'};
+  const warnaEC = v => (v===null||v===undefined||isNaN(v)) ? null : (v>=25 ? WARNA.hijau : v>=23 ? WARNA.kuning : v>=21 ? WARNA.merahMuda : WARNA.merahPekat);
+  const warnaItem = v => (v===null||v===undefined||isNaN(v)) ? null : (v>=10 ? WARNA.biru : v>=9 ? WARNA.hijau : v>=8 ? WARNA.kuning : v>=6 ? WARNA.merahMuda : WARNA.merahPekat);
+  const rb = v => (v===null||v===undefined||v==='') ? null : Math.round(v/1000);
+  const bagi = (a,b) => b>0 ? a/b : null;
+  const GRUP = {tgl:{head:'FFC7D2FE',judul:'FFA5B4FC'}, ec:{head:'FFC7D2FE'}, sales:{head:'FFA7F3D0'}, od:{head:'FFFDE68A'}};
+  const PUTIH='FFFFFFFF', BAND_W='FFE0E7FF', BAND_T='FFD1D5F7', BAND_TOT='FFC7D2FE', ABU='FFF3F4F6';
+  const KOL = ['Tanggal','Hari','WEEK','Call','Call Mtd','EC HI','%','EC Mtd','%','Item Hi','Item Mtd','Target Sales Bln','Sales Hi','MTD','%','Ending AR','Current Debt','OD value','%'];
+  const HEADCOL = [GRUP.tgl,GRUP.tgl,GRUP.tgl,GRUP.ec,GRUP.ec,GRUP.ec,GRUP.ec,GRUP.ec,GRUP.ec,GRUP.ec,GRUP.ec,GRUP.sales,GRUP.sales,GRUP.sales,GRUP.sales,GRUP.od,GRUP.od,GRUP.od,GRUP.od];
+  const LEBAR = [12,9,8,8,9,8,8,9,8,9,9,16,13,13,8,14,14,13,8];
+  const HARI_F = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+  const ddmm = iso => iso.slice(8,10)+'/'+iso.slice(5,7)+'/'+iso.slice(0,4);
+  const pendek = iso => new Date(iso+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short'});
+  const tanggalUnik = Array.from(new Set(cfg.data.map(r => String(r['Tanggal']||'').substring(0,10)).filter(t => t >= cfg.mulai && t <= cfg.akhir))).sort();
+  const wkOf = t => (cfg.weekFn ? cfg.weekFn(t) : weekOtomatis(t, cfg.mulai)) || 0;
+
+  function nilaiHarian(r){
+    const ear = numAman(r['OD Target']), cd = numAman(r['OD Realisasi']), ec = numAman(r['EC Hi Tk']), ecM = numAman(r['EC MTD Tk']), itH = numAman(r['Item Total Hi']), itM = numAman(r['Item Total MTD']);
+    return {n:1, call:numAman(r['EC Call Day']), callM:numAman(r['EC Call MTD']), ec, ecM, itH, itM, itHEc:itH>0?ec:0, itMEc:itM>0?ecM:0,
+            tM:targetRp(r['Sales Target Month']), sHi:numAman(r['Sales Hi Val']), sMTD:numAman(r['Sales MTD Val']), ear, cd, od:ear-cd};
+  }
+  const HARIAN = ['call','ec','itH','itHEc','sHi'], KUMUL = ['callM','ecM','itM','itMEc','tM','sMTD','ear','cd','od'];
+  const jumlahObj = list => { const o = {n:0}; HARIAN.concat(KUMUL).forEach(f => o[f]=0); list.forEach(x => { o.n += x.n; HARIAN.concat(KUMUL).forEach(f => o[f] += x[f]); }); return o; };
+  const gabungSubtotal = list => { const o = {n:0}; HARIAN.forEach(f => o[f] = list.reduce((a,x)=>a+x[f],0));       // harian dijumlah
+    const akhir = list.filter(x=>x.n>0).slice(-1)[0] || {}; KUMUL.forEach(f => o[f] = akhir[f]||0); o.n = akhir.n||0; return o; };   // kumulatif = hari terakhir
+
+  function tambahSheet(judulSheet, judul, ambilBaris, spv){
+    const nama = judulSheet.replace(/[\\\/\?\*\[\]:]/g,' ').substring(0,31);
+    const ws = wb.addWorksheet(nama, {pageSetup:{orientation:'landscape', fitToPage:true, fitToWidth:1, fitToHeight:0, paperSize:9}, views:[{state:'frozen', ySplit:4}]});
+    LEBAR.forEach((w,i)=>{ ws.getColumn(i+1).width = w; });
+    ws.mergeCells(1,1,1,19); const t = ws.getCell(1,1); t.value = judul; t.font = {name:'Calibri',size:14,bold:true,color:HITAM}; t.fill = FILL(GRUP.tgl.judul); t.alignment = {horizontal:'center',vertical:'middle'}; ws.getRow(1).height = 26;
+    ws.mergeCells(2,1,2,19);
+    const info = ws.getCell(2,1);
+    info.value = cfg.siklus+'   |   '+ddmm(cfg.mulai)+' s/d '+ddmm(cfg.akhir)+(cfg.weekManual ? '   |   '+cfg.weekManual : '')+(spv ? '   |   Warna EC mengikuti rata-rata per salesman' : '');
+    info.font = {name:'Calibri',size:11,bold:true,color:HITAM}; info.alignment = {horizontal:'left',vertical:'middle'};
+    KOL.forEach((h,i)=>{ const ce = ws.getCell(4,i+1); ce.value = h; ce.font = {name:'Calibri',size:11,bold:true,color:HITAM}; ce.alignment = CEN; ce.border = BORDER; ce.fill = FILL(HEADCOL[i].head); });
+    ws.getRow(4).height = 22;
+    let r = 5; const semua = [];
+    function tulis(rowObj, nilai, opsi){          // nilai: objek angka; opsi: {bold,fill,warnaRata}
+      const x = nilai, hr = 1, n = Math.max(opsi.rata||1,1);
+      const ecP = bagi(x.ec,x.call), ecMP = bagi(x.ecM,x.callM), itHA = bagi(x.itH,x.itHEc), itMA = bagi(x.itM,x.itMEc), mtdP = bagi(x.sMTD,x.tM), odP = bagi(x.od,x.ear);
+      const wE = opsi.warna ? warnaEC(x.ec/n) : null, wEM = (opsi.warna && ecMP!==null) ? warnaEC(ecMP*x.call/n) : null, wIh = opsi.warna ? warnaItem(itHA) : null, wIm = opsi.warna ? warnaItem(itMA) : null;
+      const sel = [[4,x.call,NUM],[5,x.callM,NUM],[6,x.ec,NUM,wE],[7,ecP,PCT,wE],[8,x.ecM,NUM,wEM],[9,ecMP,PCT,wEM],[10,itHA,AVG,wIh],[11,itMA,AVG,wIm],
+                   [12,rb(x.tM),NUM],[13,rb(x.sHi),NUM],[14,rb(x.sMTD),NUM],[15,mtdP,PCT],[16,rb(x.ear),NUM],[17,rb(x.cd),NUM],[18,rb(x.od),NUM],[19,odP,PCT,(odP!==null&&odP>0.02)?WARNA.merahPekat:null]];
+      sel.forEach(([col,v,fmt,warna])=>{ const ce = ws.getCell(r,col); if(v!==null&&v!==undefined&&!isNaN(v)) ce.value = v; ce.numFmt = fmt; ce.alignment = CEN; ce.border = BORDER;
+        ce.font = warna ? {name:'Calibri',size:11,bold:true,color:{argb:warna}} : {name:'Calibri',size:11,bold:!!opsi.bold,color:HITAM}; ce.fill = FILL(opsi.fill||PUTIH); });
+    }
+    function labelTiga(a,b,c3,opsi){ [[1,a],[2,b],[3,c3]].forEach(([col,v])=>{ const ce = ws.getCell(r,col); if(v!==null&&v!==undefined&&v!=='') ce.value = v; ce.font = {name:'Calibri',size:11,bold:!!opsi.bold,color:HITAM}; ce.alignment = CEN; ce.border = BORDER; ce.fill = FILL(opsi.fill||PUTIH); }); }
+
+    const weeks = Array.from(new Set(tanggalUnik.map(wkOf)));
+    weeks.forEach(w => {
+      const tgls = tanggalUnik.filter(t => wkOf(t) === w);
+      ws.mergeCells(r,1,r,19); const bw = ws.getCell(r,1); bw.value = (w ? 'WEEK '+w : 'TANPA SIKLUS')+'   ('+pendek(tgls[0])+' – '+pendek(tgls[tgls.length-1])+')';
+      bw.font = {name:'Calibri',size:12,bold:true,color:HITAM}; bw.fill = FILL(BAND_W); bw.alignment = {horizontal:'left',vertical:'middle'}; bw.border = BORDER; r++;
+      const objs = [];
+      tgls.forEach((t,i) => {
+        const o = ambilBaris(t); const fill = i%2 ? 'FFF5F7FF' : PUTIH;
+        labelTiga(ddmm(t), HARI_F[new Date(t+'T00:00:00').getDay()], w, {fill});
+        if(!o){ ws.mergeCells(r,4,r,19); const ce = ws.getCell(r,4); ce.value = 'tidak ada laporan'; ce.font = {name:'Calibri',size:10,italic:true,color:{argb:'FF6B7280'}}; ce.alignment = CEN; ce.fill = FILL(ABU); ce.border = BORDER; }
+        else { tulis(null, o, {fill, warna:true, rata:o.n}); objs.push(o); semua.push(o); }
+        r++;
+      });
+      const sub = gabungSubtotal(objs);
+      labelTiga('TOTAL '+(w ? 'WEEK '+w : 'PERIODE'), '', '', {bold:true, fill:BAND_T}); ws.mergeCells(r,1,r,3);
+      tulis(null, sub, {bold:true, fill:BAND_T}); r++;
+    });
+    const tot = gabungSubtotal(semua), LT = cfg.labelTotal === undefined ? 'TOTAL SIKLUS' : cfg.labelTotal;
+    if(LT){ labelTiga(LT, '', '', {bold:true, fill:BAND_TOT}); ws.mergeCells(r,1,r,3);
+    tulis(null, tot, {bold:true, fill:BAND_TOT}); }
+    ws.getCell(r+2,1).value = 'Catatan: nilai harian (Call, EC Hi, Item Hi, Sales Hi) dijumlahkan; nilai kumulatif (MTD, target, Ending AR, Current Debt, OD) memakai posisi hari terakhir.';
+    ws.getCell(r+2,1).font = {name:'Calibri',size:9,italic:true,color:{argb:'FF6B7280'}};
+  }
+
+  const perSlm = {};
+  cfg.data.forEach(r => { const k = String(r['Kode Salesman']||'').trim().toUpperCase(), t = String(r['Tanggal']||'').substring(0,10); (perSlm[k] = perSlm[k] || {})[t] = r; });   // laporan terakhir per tanggal
+  if(cfg.spv){
+    tambahSheet('SUPERVISOR', 'LAPORAN HARIAN SUPERVISOR SS '+cfg.ss, t => {
+      const list = cfg.daftarSemua.map(k => perSlm[k] && perSlm[k][t]).filter(Boolean).map(nilaiHarian);
+      if(!list.length) return null;
+      const o = jumlahObj(list); return o;
+    }, true);
+  }
+  if(cfg.spv && cfg.grupSP && cfg.grupSP.length){
+    cfg.grupSP.forEach(g => {
+      const anggota = cfg.daftarSemua.filter(k => (cfg.spDari(k) || 'TANPA STOCK POINT') === g);
+      tambahSheet(namaSheetSP(g), 'LAPORAN HARIAN STOCK POINT '+g+' SS '+cfg.ss+'  ('+anggota.length+' salesman)', t => {
+        const list = anggota.map(k => perSlm[k] && perSlm[k][t]).filter(Boolean).map(nilaiHarian);
+        return list.length ? jumlahObj(list) : null;
+      }, true);
+    });
+  }
+  cfg.kodes.forEach(k => {
+    tambahSheet(k+' '+(cfg.nama[k]||''), 'LAPORAN HARIAN '+(cfg.nama[k]||k)+' ('+k+')', t => (perSlm[k] && perSlm[k][t]) ? nilaiHarian(perSlm[k][t]) : null, false);
+  });
+  return wb;
+}
+
+function genWAMTD(){
+  const dari   = document.getElementById('mtdDari')?.value   || '';
+  const sampai = document.getElementById('mtdSampai')?.value || '';
+  const periode = dari && sampai ? dari+' s/d '+sampai : siklusAktif||'-';
+  const t = `*Laporan MTD Supervisor*\nPeriode : ${periode}\n\n`+
+    `(Lihat detail di tabel MTD Supervisor dashboard)\n\n_Terimakasih_ 🙏`;
+  showWAPreview('waMTDWrap', t);
+}
+
+function showWAPreview(wrapId, teks){
+  waTextCache = teks;
+  const wrap = document.getElementById(wrapId);
+  wrap.innerHTML = `<div class="wa-prev">
+    <div class="wa-prev-hd"><span>📋 Preview Teks WA</span><button class="btn-copy" onclick="copyWA()">Copy</button></div>
+    <div class="wa-text">${teks.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>
+  </div>`;
+  wrap.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function copyWA(){
+  if(!waTextCache) return;
+  if(navigator.clipboard){ navigator.clipboard.writeText(waTextCache).then(()=>showToast('✓ Teks disalin!')); }
+  else{
+    const ta=document.createElement('textarea'); ta.value=waTextCache;
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy');
+    document.body.removeChild(ta); showToast('✓ Teks disalin!');
+  }
+}
+
+// ── SIKLUS ──
+async function loadSiklus(){
+  try{
+    const r = await fetch(GAS_URL+'?action=get_siklus');
+    const d = await r.json();
+    if(!d.ok) return;
+    siklusAktif = d.aktif||'';
+    siklusCache = d.list||[];
+    { const sa = infoSiklus(siklusAktif); document.getElementById('siklusAktifVal').textContent = (siklusAktif||'Belum ada') + (sa && String(sa[3]||'').trim() ? '  ·  WEEK '+sa[3] : ''); }
+    var elSpv = document.getElementById('siklusAktifSpv');
+    if(elSpv) elSpv.textContent = siklusAktif||'Belum ada';
+
+    const sels = [document.getElementById('filterSiklus')].filter(Boolean);
+    siklusCache = d.list||[];
+    sels.forEach(sel=>{
+      if(!sel) return;
+      const cur = sel.value;
+      while(sel.options.length>1) sel.remove(1);
+      siklusCache.forEach(s=>{ const o=new Option(s[0],s[0]); sel.appendChild(o); });
+      sel.value = cur;
+    });
+
+    // Update riwayat
+    const list = document.getElementById('siklusList');
+    list.innerHTML='';
+    [...siklusCache].reverse().forEach(s=>{
+      const el=document.createElement('div'); el.className='sik-item';
+      el.innerHTML=`<div><div class="si-nm">${s[0]}${String(s[3]||'').trim()?' · WEEK '+s[3]:''}</div><div class="si-dt">${s[1]} → ${s[2]}</div></div>`;
+      list.appendChild(el);
+    });
+    if(!siklusCache.length) list.innerHTML='<div class="empty-st"><div class="ico">📅</div><p>Belum ada siklus</p></div>';
+    isiPilihanExcel();
+  }catch(e){}
+}
+
+async function saveSiklus(){
+  const nama=document.getElementById('newNama').value.trim();
+  const mulai=document.getElementById('newMulai').value;
+  const akhir=document.getElementById('newAkhir').value;
+  if(!nama||!mulai||!akhir){ showToast('Isi semua field siklus',true); return; }
+  if(mulai>akhir){ showToast('Tanggal mulai harus lebih awal',true); return; }
+  try{
+    const r=await fetch(GAS_URL,{method:'POST',body:JSON.stringify({action:'set_siklus',password:pw,nama_siklus:nama,tgl_mulai:mulai,tgl_akhir:akhir,week_aktif:normWeek((document.getElementById('newWeek')||{}).value)})});
+    const d=await r.json();
+    if(d.ok){ showToast('✓ '+d.msg);
+      document.getElementById('newNama').value='';
+      document.getElementById('newMulai').value='';
+      document.getElementById('newAkhir').value='';
+      if(document.getElementById('newWeek')) document.getElementById('newWeek').value='';
+      loadSiklus(); }
+    else showToast(d.msg,true);
+  }catch(e){ showToast('Koneksi gagal',true); }
+}
+
+// ── HELPERS ──
+function latestPerKode(data){
+  const map={};
+  data.forEach(r=>{
+    const k = r['Kode Salesman'];
+    if(!k) return;
+    // Gunakan kolom Tanggal (bukan Timestamp) untuk menentukan data terbaru
+    const tglR = (r['Tanggal']||'').substring(0,10);
+    const tglM = map[k] ? (map[k]['Tanggal']||'').substring(0,10) : '';
+    if(!map[k] || tglR > tglM) map[k] = r;
+  });
+  return map;
+}
+function parseN(s){
+  var str = String(s||'').trim();
+  var neg = /^[-\u2212]/.test(str);          // angka negatif (mis. OD Value -4.840)
+  // Hapus karakter non-numerik kecuali titik dan koma
+  str = str.replace(/[^0-9.,]/g,'');
+  // Format Indonesia: titik = pemisah ribuan, koma = desimal
+  // Jika ada lebih dari 1 titik → format ribuan → hapus semua titik
+  var dotCount = (str.match(/\./g)||[]).length;
+  if(dotCount > 1){
+    str = str.replace(/\./g,'');
+  } else if(dotCount === 1){
+    // Cek apakah titik adalah pemisah ribuan (diikuti tepat 3 digit di akhir)
+    if(/\.\d{3}$/.test(str)){
+      str = str.replace(/\./g,'');
+    }
+  }
+  str = str.replace(/,/g,'.');
+  var hasil = parseFloat(str)||0;
+  return (neg && hasil) ? -hasil : hasil;
+}
+function fmtAngka(n){ return Math.round(n).toLocaleString('id-ID'); }
+function fmtRp(v){ const n=parseN(v); return n?'Rp '+fmtAngka(n):''; }
+function pct(v, base){ const n=parseN(v), b=parseN(base||0); return b>0?((n/b)*100).toFixed(1)+'%':'-'; }
+function showToast(msg,err=false){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast'+(err?' err':'');
+  t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+function buildPodTable(jsonStr){
+  let pods = [];
+  try{ pods = JSON.parse(jsonStr||'[]'); } catch(e){ pods = []; }
+  if(!Array.isArray(pods) || pods.length === 0){
+    return `<div class="pod-none">— Tidak ada outlet OD</div>`;
+  }
+  let total = 0;
+  pods.forEach(p => total += parseFloat(p.jumlah)||0);
+
+  let rows = pods.map(p => `
+    <div class="pod-tbl-row">
+      <span class="p-toko">${p.toko||'-'}</span>
+      <span class="p-jml">Rp ${fmtAngka(parseFloat(p.jumlah)||0)}</span>
+      <span class="p-ket">${p.keterangan||'—'}</span>
+    </div>`).join('');
+
+  return `<div class="pod-tbl">
+    <div class="pod-tbl-head">
+      <span>⚠ POD Outlet Tidak Bayar</span>
+      <span style="text-align:right">Jumlah</span>
+      <span>Keterangan</span>
+    </div>
+    ${rows}
+    <div class="pod-tbl-foot">
+      <span class="lbl">Total OD Outlet (${pods.length} outlet)</span>
+      <span class="val">Rp ${fmtAngka(total)}</span>
+    </div>
+  </div>`;
+}
+
+// ══════════════════════════════════════
+// TARGET MANAGEMENT
+// ══════════════════════════════════════
+let selectedTgtKode = null;
+let savedTargets    = []; // cache target tersimpan
+
+function initTargetTab(){
+  document.getElementById('targetSiklusLabel').textContent = siklusAktif || '—';
+  buildTgtKodeGrid();
+  loadTargets();
+  // listen input untuk preview Target Day
+  ['tgt_sales_month','tgt_hari'].forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) el.oninput = previewTargetDay;
+  });
+}
+
+function buildTgtKodeGrid(){
+  const grid = document.getElementById('tgtKodeGrid');
+  grid.innerHTML = ''; // selalu rebuild agar kode terbaru tampil
+  KODE.forEach(k => {
+    const b = document.createElement('button');
+    b.className = 'view-btn'; b.textContent = k; b.style.fontSize = '11px';
+    b.onclick = () => selectTgtKode(k, b);
+    grid.appendChild(b);
+  });
+}
+
+function selectTgtKode(k, btn){
+  selectedTgtKode = k;
+  document.querySelectorAll('#tgtKodeGrid .view-btn').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  const existing = savedTargets.find(t => t.kode === k);
+  if(existing){
+    document.getElementById('tgt_ec').value          = existing.ec_target || '';
+    document.getElementById('tgt_item').value        = existing.item_target || '';
+    document.getElementById('tgt_sales_month').value = existing.sales_tgt_month || '';
+    document.getElementById('tgt_hari').value        = existing.sales_hari_siklus || '';
+    document.getElementById('tgt_ytd_bulan').value   = existing.ytd_bulan_target || '';
+    var elA = document.getElementById('tgt_aop');
+    if(elA) elA.value = existing.target_aop || '';
+    previewTargetDay();
+  } else {
+    document.getElementById('tgt_ec').value          = '26';
+    document.getElementById('tgt_item').value        = '8';
+    document.getElementById('tgt_sales_month').value = '';
+    document.getElementById('tgt_hari').value        = '';
+    document.getElementById('tgt_ytd_bulan').value   = '';
+    var elA2 = document.getElementById('tgt_aop');
+    if(elA2) elA2.value = '';
+    document.getElementById('tgtPreviewDay').style.display = 'none';
+  }
+}
+
+function previewTargetDay(){
+  const month = parseN(document.getElementById('tgt_sales_month')?.value || '0');
+  const hari  = parseN(document.getElementById('tgt_hari')?.value || '0');
+  const prev  = document.getElementById('tgtPreviewDay');
+  const val   = document.getElementById('tgtDayVal');
+  if(month > 0 && hari > 0){
+    prev.style.display = 'block';
+    val.textContent = 'Rp ' + fmtAngka(Math.round(month / hari));
+  } else {
+    prev.style.display = 'none';
+  }
+}
+
+async function saveTarget(){
+  if(!selectedTgtKode){
+    const err = document.getElementById('tgtErr');
+    if(err){ err.textContent = '⚠ Pilih kode salesman dulu'; err.style.display = 'block'; setTimeout(() => err.style.display='none', 3000); }
+    else { showToast('⚠ Pilih kode salesman dulu', true); }
+    return;
+  }
+  const ec    = (document.getElementById('tgt_ec')?.value||'26').trim();
+  const item  = (document.getElementById('tgt_item')?.value||'8').trim();
+  const month = (document.getElementById('tgt_sales_month')?.value||'').trim();
+  const hari  = (document.getElementById('tgt_hari')?.value||'').trim();
+
+  if(!month || !hari){
+    showToast('⚠ Sales Target Month dan Jumlah Hari wajib diisi', true); return;
+  }
+
+  try{
+    const ytdBulan    = parseFloat(document.getElementById('tgt_ytd_bulan')?.value||0)||0;
+    const aop         = parseFloat(document.getElementById('tgt_aop')?.value||0)||0;
+    const payload = {
+      action:'set_target', password:pw, siklus:siklusAktif,
+      kode_salesman:selectedTgtKode,
+      ec_target: ec||26, item_target: item||8,
+      sales_tgt_month: month, sales_hari_siklus: hari,
+      ytd_bulan_target:    ytdBulan||'',
+      target_aop:          aop||''
+    };
+    const r = await fetch(GAS_URL,{method:'POST',body:JSON.stringify(payload)});
+    const d = await r.json();
+    if(d.ok){
+      showToast('✓ Target ' + selectedTgtKode + ' disimpan');
+      loadTargets();
+    } else {
+      showToast('❌ ' + (d.msg||'Gagal simpan'), true);
+    }
+  }catch(e){
+    showToast('Koneksi gagal: '+e.message, true);
+  }
+}
+
+async function loadTargets(){
+  const container = document.getElementById('targetList');
+  container.innerHTML = '<div class="empty-st" style="padding:16px"><span class="spin-sm"></span><span style="color:var(--muted2);font-size:12px">Memuat target...</span></div>';
+  try{
+    const r = await fetch(`${GAS_URL}?action=get_all_targets&siklus=${encodeURIComponent(siklusAktif)}`);
+    const d = await r.json();
+    renderTargetList(d.targets || d.list || []);
+  }catch(e){
+    container.innerHTML='<div class="empty-st"><div class="ico">⚠️</div><p>Gagal memuat</p></div>';
+  }
+}
+
+function renderTargetList(targets){
+  savedTargets = targets;
+  const c = document.getElementById('targetList');
+  if(!targets || !targets.length){
+    c.innerHTML='<div class="empty-st"><div class="ico">🎯</div><p>Belum ada target untuk siklus ini.<br>Pilih salesman dan isi target di atas.</p></div>';
+    return;
+  }
+  const tMap = {};
+  targets.forEach(t => tMap[t.kode] = t);
+
+  c.innerHTML = '';
+  const table = document.createElement('div');
+  table.style.cssText = 'background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden';
+
+  table.innerHTML = `<div style="display:grid;grid-template-columns:52px 1fr 40px;
+    padding:9px 14px;background:var(--card2);border-bottom:1px solid var(--border)">
+    <span style="font-size:10px;font-weight:700;color:var(--muted2);text-transform:uppercase">Kode</span>
+    <span style="font-size:10px;font-weight:700;color:var(--muted2);text-transform:uppercase">Target Bulan · YTD Bulan Ini · AOP</span>
+    <span style="font-size:10px;font-weight:700;color:var(--muted2);text-transform:uppercase;text-align:center">Hari</span>
+  </div>`;
+
+  KODE.forEach(k => {
+    const t = tMap[k];
+    const row = document.createElement('div');
+    row.style.cssText = 'display:grid;grid-template-columns:52px 1fr 40px;padding:10px 14px;border-bottom:1px dashed var(--border);cursor:pointer;transition:background .15s';
+    row.onmouseenter = () => row.style.background='var(--card2)';
+    row.onmouseleave = () => row.style.background='';
+    row.onclick = () => {
+      const btnEl = [...document.querySelectorAll('#tgtKodeGrid .view-btn')].find(b=>b.textContent===k);
+      if(btnEl) selectTgtKode(k, btnEl);
+    };
+    if(t){
+      row.innerHTML = `
+        <span style="font-size:12px;font-weight:800;color:var(--green)">${k}</span>
+        <div>
+          <div style="font-size:11px;font-weight:700;color:var(--text)">Rp ${fmtAngka(t.sales_tgt_month||0)}</div>
+          <div style="font-size:10px;color:var(--accent);font-weight:600">YTD bulan ini: Rp ${fmtAngka(t.ytd_bulan_target||0)}</div>
+          <div style="font-size:10px;color:var(--orange);font-weight:600">AOP: Rp ${fmtAngka(t.target_aop||0)}</div>
+          <div style="font-size:9px;color:var(--muted2)">EC:${t.ec_target||26} | Item:${t.item_target||8}</div>
+        </div>
+        <span style="font-size:11px;text-align:center;color:var(--accent);font-weight:700">${t.sales_hari_siklus||'-'}</span>`;
+    } else {
+      row.innerHTML = `
+        <span style="font-size:12px;font-weight:800;color:var(--muted)">${k}</span>
+        <span style="font-size:11px;color:var(--muted);grid-column:2/4">— Belum ada target (klik untuk set)</span>`;
+    }
+    table.appendChild(row);
+  });
+
+  c.innerHTML = '';
+  c.appendChild(table);
+}
+
+// ══════════════════════════════════════
+// SALESMAN MANAGEMENT
+// ══════════════════════════════════════
+async function simpanSiklusSpv(){
+  const nama  = document.getElementById('spvNamaSiklus').value.trim();
+  const mulai = document.getElementById('spvMulai').value;
+  const akhir = document.getElementById('spvAkhir').value;
+  if(!nama||!mulai||!akhir){ showToast('Isi semua field siklus',true); return; }
+  try{
+    const r = await fetch(GAS_URL,{method:'POST',body:JSON.stringify({
+      action:'set_siklus', password:pw,
+      nama_siklus:nama, tgl_mulai:mulai, tgl_akhir:akhir, week_aktif:normWeek((document.getElementById('spvWeek')||{}).value)
+    })});
+    const d = await r.json();
+    if(d.ok){
+      showToast('✓ Siklus '+nama+' berhasil disimpan');
+      siklusAktif = nama;
+      document.getElementById('spvNamaSiklus').value='';
+      document.getElementById('spvMulai').value='';
+      document.getElementById('spvAkhir').value='';
+      // Update tampilan siklus aktif
+      var elSpv = document.getElementById('siklusAktifSpv');
+      if(elSpv) elSpv.textContent = nama;
+      loadSiklus();
+    } else { showToast(d.msg,true); }
+  }catch(e){ showToast('Koneksi gagal',true); }
+}
+
+function loadSalesmanList(){
+  var wrap = document.getElementById('salesmanListWrap');
+  wrap.innerHTML = '<div class="empty-st" style="padding:16px"><span class="spin-sm"></span><span style="color:var(--muted2);font-size:12px">Memuat...</span></div>';
+  fetch(GAS_URL+'?action=get_salesman_list')
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if(!d.ok){ wrap.innerHTML='<div class="empty-st"><p>Gagal memuat</p></div>'; return; }
+      terapkanDataSalesman(d);                       // sinkronkan daftar kode & nama di seluruh dashboard
+      renderSalesmanList(d.list||[], d.nama||{}, d.sp||{});
+    })
+    .catch(function(){ wrap.innerHTML='<div class="empty-st"><p>Koneksi gagal</p></div>'; });
+}
+
+function escAttr(t){ return String(t==null?'':t).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+
+function renderSalesmanList(list, nama, sp){
+  nama = nama || {}; sp = sp || {};
+  var dl = document.getElementById('spDatalist'); if(dl){ var u = []; Object.keys(sp).forEach(function(k){ var v = String(sp[k]||'').trim(); if(v && u.indexOf(v)<0) u.push(v); }); dl.innerHTML = u.map(function(v){ return '<option value="'+escAttr(v)+'">'; }).join(''); }
+  var wrap = document.getElementById('salesmanListWrap');
+  if(!list.length){
+    wrap.innerHTML='<div class="empty-st"><div class="ico">👥</div><p>Belum ada salesman. Tambah di atas.</p></div>';
+    return;
+  }
+  var inp = 'flex:1;min-width:0;background:var(--bg);border:1.5px solid var(--border);border-radius:7px;'+
+            'padding:7px 10px;color:var(--text);font-family:var(--font);font-size:13px;font-weight:700;outline:none';
+  var lbl = 'width:52px;flex-shrink:0;font-size:11px;font-weight:700;color:var(--muted2)';
+  var btn = function(rgb,warna,teks,fn,k){
+    return '<button onclick="'+fn+'(\''+k+'\')" style="background:rgba('+rgb+',.15);border:1px solid rgba('+rgb+',.3);'+
+      'border-radius:7px;color:'+warna+';font-size:11px;font-weight:700;padding:7px 10px;cursor:pointer;'+
+      'font-family:var(--font);white-space:nowrap;min-width:92px">'+teks+'</button>';
+  };
+  var html = '<div style="background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden">';
+  list.forEach(function(item,i){
+    var k = typeof item === 'object' ? item.kode : item;
+    html += '<div style="padding:13px 16px;border-bottom:'+(i<list.length-1?'1px solid var(--border)':'none')+'">'+
+      '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">'+
+        '<span style="font-size:13px;font-weight:800;color:var(--accent);'+
+          'background:rgba(59,130,246,.1);padding:4px 12px;border-radius:7px;letter-spacing:1px">'+k+'</span>'+
+        '<button onclick="hapusSalesman(\''+k+'\')" '+
+          'style="background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.2);'+
+          'border-radius:7px;color:var(--red);font-size:11px;font-weight:700;'+
+          'padding:5px 10px;cursor:pointer;font-family:var(--font)">🗑 Hapus</button>'+
+      '</div>'+
+      // Nama
+      '<div style="display:flex;align-items:center;gap:6px;margin-bottom:7px">'+
+        '<span style="'+lbl+'">Nama</span>'+
+        '<input type="text" id="nama_'+k+'" maxlength="60" value="'+escAttr(nama[k]||'')+'" placeholder="Nama salesman" style="'+inp+'">'+
+        btn('34,197,94','var(--green)','💾 Simpan','simpanNamaSalesman',k)+
+      '</div>'+
+      // Stock Point
+      '<div style="display:flex;align-items:center;gap:6px;margin-bottom:7px">'+
+        '<span style="'+lbl+'">Stock Point</span>'+
+        '<input type="text" id="sp_'+k+'" maxlength="40" list="spDatalist" value="'+escAttr(sp[k]||'')+'" placeholder="cth: SP Bekasi" style="'+inp+'">'+
+        btn('139,92,246','#7c3aed','💾 Simpan','simpanStockPoint',k)+
+      '</div>'+
+      // Kode
+      '<div style="display:flex;align-items:center;gap:6px;margin-bottom:7px">'+
+        '<span style="'+lbl+'">Kode</span>'+
+        '<input type="text" id="kode_'+k+'" maxlength="10" value="'+escAttr(k)+'" style="'+inp+';text-transform:uppercase;letter-spacing:1px">'+
+        btn('59,130,246','var(--accent)','✏️ Ganti Kode','gantiKodeSalesman',k)+
+      '</div>'+
+      // PIN
+      '<div style="display:flex;align-items:center;gap:6px">'+
+        '<span style="'+lbl+'">PIN</span>'+
+        '<input type="text" inputmode="numeric" maxlength="6" id="pin_'+k+'" placeholder="PIN baru (6 angka)" style="'+inp+';letter-spacing:3px">'+
+        btn('245,158,11','var(--orange)','🔑 Reset PIN','resetPinSalesman',k)+
+      '</div>'+
+    '</div>';
+  });
+  html += '</div>';
+  html += '<div style="font-size:11px;color:var(--muted2);padding:10px 4px;line-height:1.6">Total: <strong>'+list.length+'</strong> salesman aktif<br>'+
+    '💡 <strong>Rotasi salesman:</strong> cukup ubah <strong>Nama</strong> pada kode yang bersangkutan, lalu Simpan. Excel &amp; WA otomatis mengikuti. '+
+    'Gunakan <strong>Ganti Kode</strong> hanya jika kodenya sendiri yang berubah (riwayat laporan &amp; target ikut dipindah).</div>';
+  wrap.innerHTML = html;
+}
+
+function tambahSalesman(){
+  var input    = document.getElementById('newKodeInput');
+  var namaIn   = document.getElementById('newNamaInput');
+  var pinInput = document.getElementById('newPinInput');
+  var kode = (input.value||'').trim().toUpperCase();
+  var nama = (namaIn ? namaIn.value : '').trim();
+  var pin  = (pinInput.value||'').trim();
+  var spIn = document.getElementById('newSpInput'), sp = (spIn ? spIn.value : '').trim();
+  if(!kode){ showToast('Isi kode salesman dulu',true); return; }
+  if(!/^\d{6}$/.test(pin)){ showToast('PIN harus 6 angka',true); return; }
+
+  fetch(GAS_URL,{method:'POST',body:JSON.stringify({
+    action:'add_salesman', password:pw, kode:kode, pin:pin, nama:nama, stock_point:sp
+  })})
+  .then(function(r){ return r.json(); })
+  .then(function(d){
+    if(d.ok){
+      showToast('✓ '+d.msg);
+      input.value=''; pinInput.value=''; if(namaIn) namaIn.value=''; if(spIn) spIn.value='';
+      loadSalesmanList();
+    } else { showToast(d.msg,true); }
+  })
+  .catch(function(){ showToast('Koneksi gagal',true); });
+}
+
+function hapusSalesman(kode){
+  if(!confirm('Hapus kode salesman '+kode+'?\n\nData laporan yang sudah ada tidak akan terhapus.')) return;
+  fetch(GAS_URL,{method:'POST',body:JSON.stringify({
+    action:'delete_salesman', password:pw, kode:kode
+  })})
+  .then(function(r){ return r.json(); })
+  .then(function(d){
+    if(d.ok){ showToast('✓ '+d.msg); loadSalesmanList(); }
+    else { showToast(d.msg,true); }
+  })
+  .catch(function(){ showToast('Koneksi gagal',true); });
+}
+
+function resetPinSalesman(kode){
+  var pinEl = document.getElementById('pin_'+kode);
+  var pin   = (pinEl ? pinEl.value : '').trim();
+  if(!/^\d{6}$/.test(pin)){ showToast('PIN harus 6 angka',true); return; }
+  if(!confirm('Reset PIN salesman '+kode+' ke '+pin+'?')) return;
+  fetch(GAS_URL,{method:'POST',body:JSON.stringify({
+    action:'reset_pin', password:pw, kode:kode, pin_baru:pin
+  })})
+  .then(function(r){ return r.json(); })
+  .then(function(d){
+    if(d.ok){ showToast('✓ '+d.msg); pinEl.value=''; }
+    else { showToast(d.msg,true); }
+  })
+  .catch(function(){ showToast('Koneksi gagal',true); });
+}
+
+function simpanStockPoint(k){
+  var el = document.getElementById('sp_'+k), sp = (el ? el.value : '').trim();
+  fetch(GAS_URL,{method:'POST',body:JSON.stringify({action:'set_stock_point', password:pw, kode:k, stock_point:sp})})
+  .then(function(r){ return r.json(); })
+  .then(function(d){ if(d.ok){ showToast('✓ '+d.msg); SP_SHEET[k] = sp; loadSalesmanList(); } else showToast(d.msg,true); })
+  .catch(function(){ showToast('Koneksi gagal',true); });
+}
+function simpanNamaSalesman(k){
+  var el = document.getElementById('nama_'+k);
+  var nama = (el ? el.value : '').trim();
+  fetch(GAS_URL,{method:'POST',body:JSON.stringify({
+    action:'set_nama_salesman', password:pw, kode:k, nama:nama
+  })})
+  .then(function(r){ return r.json(); })
+  .then(function(d){
+    if(d.ok){
+      showToast('✓ '+d.msg);
+      if(NAMA_SHEET) NAMA_SHEET[k] = nama; else muatDataSalesman();
+    } else { showToast(d.msg,true); }
+  })
+  .catch(function(){ showToast('Koneksi gagal',true); });
+}
+
+function gantiKodeSalesman(k){
+  var el = document.getElementById('kode_'+k);
+  var baru = (el ? el.value : '').trim().toUpperCase();
+  if(!/^[A-Z0-9]{2,10}$/.test(baru)){ showToast('Kode baru: huruf/angka saja, 2-10 karakter',true); return; }
+  if(baru===k){ showToast('Kode belum diubah',true); return; }
+  if(!confirm('Ganti kode '+k+' menjadi '+baru+'?\n\n'+
+              '• Semua laporan & target '+k+' yang sudah ada ikut dipindah ke '+baru+'.\n'+
+              '• Salesman harus login dengan kode baru ('+baru+'). PIN tetap sama.\n\n'+
+              'Untuk rotasi orang antar kode, cukup ubah NAMA saja — jangan ganti kode.')) return;
+  fetch(GAS_URL,{method:'POST',body:JSON.stringify({
+    action:'rename_kode_salesman', password:pw, kode_lama:k, kode_baru:baru
+  })})
+  .then(function(r){ return r.json(); })
+  .then(function(d){
+    if(d.ok){
+      showToast('✓ '+d.msg);
+      muatDataSalesman().then(function(){ loadSalesmanList(); loadData(); });   // segarkan kode di seluruh dashboard
+    } else { showToast(d.msg,true); }
+  })
+  .catch(function(){ showToast('Koneksi gagal',true); });
+}
+
+// ================================================================
+// IMPOR CORE — pembaca file laporan (AR Aging, RPS, Exc VAT, Sales Book, foto/scan)
+// Logika pembaca berasal dari aplikasi drag & drop (laporanharianslm-dragndrop), dibuat mandiri.
+// Dipakai bersama oleh dashboard supervisor dan form salesman.
+// ================================================================
+var ImporCore = (function(){
+  var LIB = { pdf:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
+              pdfWorker:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
+              xlsx:'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js' };
+  var LABEL = { ar:'AR Aging', rps:'RPS', exc:'Exc VAT', args2:'ARGS2' };
+  var workerUrl = null, memuat = {};
+
+  function muatScript(src){
+    if(memuat[src]) return memuat[src];
+    memuat[src] = new Promise(function(ok,gagal){
+      var s = document.createElement('script'); s.src = src; s.onload = ok;
+      s.onerror = function(){ delete memuat[src]; gagal(new Error('Komponen pembaca file gagal dimuat (cek internet)')); };
+      document.head.appendChild(s);
+    });
+    return memuat[src];
+  }
+  async function pastikanLib(jenis){
+    if(jenis==='xlsx' && !window.XLSX) await muatScript(LIB.xlsx);
+    if(jenis==='pdf'  && !window.pdfjsLib) await muatScript(LIB.pdf);
+  }
+  function num(s){ return Number(String(s).replace(/,/g,'')); }
+
+  // ---- AR Aging (urutan angka: Beginning, Net Sales, Collection, Ending AR, Current Debt)
+  function parseAr(lines, codes){
+    var out = {};
+    lines.forEach(function(l){
+      l = l.trim();
+      codes.filter(Boolean).forEach(function(code){
+        var re = new RegExp('^'+code+'\\b\\s*-?\\s*','i');
+        if(!re.test(l) || out[code]) return;
+        var rest = l.replace(re,'');
+        var nama = (rest.match(/^[^\d-]*/)||[''])[0].trim();
+        var n = (rest.slice(nama.length).match(/-?\d[\d,]*(?:\.\d+)?/g)||[]).map(num);
+        if(n.length>=5) out[code] = {nama:nama, ending:n[3], debt:n[4]};
+      });
+    });
+    return out;
+  }
+  // ---- RPS (blok "Salesman : Sxxx", lalu RPS, EFF.CALL RPS, Item Sold)
+  function parseRps(lines, codes){
+    var out = {}, cur = null;
+    lines.forEach(function(raw){
+      var l = raw.trim(), m = l.match(/Salesman\s*:?\s*(S\d{3})\b\s*-?\s*([^\d]*)/i);
+      if(m){ var k = m[1].toUpperCase(); cur = codes.indexOf(k)>=0 ? k : null; if(cur && !out[cur]) out[cur] = {nama:m[2].trim()}; return; }
+      if(!cur) return;
+      var o = out[cur], x;
+      if((x = l.match(/^RPS\s*:\s*(\d[\d,]*)/i)) && o.rps==null) o.rps = num(x[1]);
+      if((x = l.match(/EFF\.?\s*CALL\s*RPS\s*:\s*(\d[\d,]*)(?:\s+(\d+(?:\.\d+)?)\s*%)?/i)) && o.eff==null){ o.eff = num(x[1]); if(x[2]!=null) o.effPct = Number((Number(x[2])/100).toFixed(6)); }
+      if((x = l.match(/Item\s*Sold\s*per\s*Eff\.?\s*Call\s*:\s*(\d+(?:\.\d+)?)/i)) && o.avgItem==null) o.avgItem = Number(x[1]);
+      if((x = l.match(/^Item\s*Sold\s*:\s*(\d[\d,]*)/i)) && o.item==null) o.item = num(x[1]);
+    });
+    Object.keys(out).forEach(function(k){ var o = out[k]; if(o.rps==null && o.eff==null && o.item==null) delete out[k]; });
+    return out;
+  }
+  // ---- Exc VAT (angka pertama = harian; ketiga = MTD; keempat = target; kelima = yield %)
+  function parseExc(lines, codes){
+    var found = {}, anon = [], cur = null, seen = false;
+    lines.forEach(function(raw){
+      var l = raw.trim(), m = l.match(/Salesman\s*:?\s*(S\d{3})\b\s*-?\s*([^\d]*)/i);
+      if(m){ seen = true; var k = m[1].toUpperCase(); cur = codes.indexOf(k)>=0 ? k : null; if(cur && !found[cur]) found[cur] = {nama:m[2].trim()}; return; }
+      var x = l.match(/\bExc\.?\s*VAT\b(.*)$/i);
+      if(!x) return;
+      var n = (x[1].match(/-?\d[\d,]*(?:\.\d+)?/g)||[]).map(num);
+      if(!n.length) return;
+      var v = {exc:n[0], mtd:n[2], target:n[3], yield:n[4]!=null ? Number((n[4]/100).toFixed(6)) : undefined};
+      if(cur){ if(found[cur].exc==null) Object.assign(found[cur], v); } else if(!seen) anon.push(v);
+    });
+    Object.keys(found).forEach(function(k){ if(found[k].exc==null) delete found[k]; });
+    return {found:found, anon:anon};
+  }
+  // ---- Sales Book (OER14 By Customer By Invoice By Item): 1 file = 1 salesman
+  function parseSalesBook(lines, codes, rpsDef){
+    var txt = lines.join('\n'), custs = {}, nCust = 0, m, re1 = /Sub\s*Total\s*Customer\s*-\s*(\d+)/gi;
+    while((m = re1.exec(txt))){ if(!custs[m[1]]){ custs[m[1]] = 1; nCust++; } }
+    var items = 0, re2 = /(?<!\d)(\d{6})-[A-Za-z0-9]+/g;
+    while((m = re2.exec(txt))){ if(!custs[m[1]]) items++; }
+    var eff = nCust, rps = rpsDef > 0 ? rpsDef : 30;
+    var v = {nama:'', rps:rps, eff:eff, effPct:Number((eff/rps).toFixed(6)), item:items, avgItem:eff ? Number((items/eff).toFixed(2)) : undefined};
+    var sm = txt.match(/Salesman\s+(S\d{3})\s+to\s+(S\d{3})/i);
+    var dm = txt.match(/(\d{2})-(\d{2})-(20\d{2})\s+to\s+(\d{2})-(\d{2})-(20\d{2})/i);
+    var tgl = dm && dm[1]===dm[4] && dm[2]===dm[5] && dm[3]===dm[6] ? dm[3]+'-'+dm[2]+'-'+dm[1] : '';
+    var info = 'Sales Book: '+eff+' toko, '+items+' baris barang, RPS bawaan '+rps+'.';
+    if(!sm) return {found:{}, anon:[v], tgl:tgl, note:info+' Kode salesman tidak tertera di file.'};
+    var a = sm[1].toUpperCase(), b = sm[2].toUpperCase();
+    if(a!==b) return {found:{}, anon:[], tgl:tgl, note:info+' File memuat beberapa salesman ('+a+' sampai '+b+'), belum didukung. Buat laporan per salesman.'};
+    if(codes.indexOf(a)<0) return {found:{}, anon:[], tgl:tgl, note:info+' File ini untuk kode '+a+', bukan kode yang dipilih.'};
+    var f = {}; f[a] = v;
+    return {found:f, anon:[], tgl:tgl, note:info};
+  }
+  // tanggal data laporan (bulan/hari/tahun diikuti jam, bukan tanggal cetak)
+  function detectDate(lines){
+    for(var i=0;i<lines.length;i++){
+      var m = lines[i].match(/\b(\d{1,2})\/(\d{1,2})\/(20\d{2})\s+\d{1,2}:\d{2}:\d{2}\s*[AP]M/i);
+      if(m) return m[3]+'-'+m[1].padStart(2,'0')+'-'+m[2].padStart(2,'0');
+    }
+    return '';
+  }
+  function fromLines(lines, sel, ctx){
+    var codes = ctx.codes, txt0 = lines.join('\n');
+    if((sel==='auto'||sel==='rps') && /Sales\s*Book/i.test(txt0) && /Sub\s*Total\s*Customer/i.test(txt0)){
+      var r = parseSalesBook(lines, codes, ctx.rpsDef);
+      return {jenis:'rps', tgl:r.tgl||detectDate(lines), found:r.found, anon:r.anon, note:r.note};
+    }
+    var j = sel==='auto' ? (lines.some(function(l){ return /\bExc\.?\s*VAT\b/i.test(l); }) ? 'exc'
+                         : lines.some(function(l){ return /EFF\.?\s*CALL\s*RPS/i.test(l); }) ? 'rps' : 'ar') : sel;
+    var base = {jenis:j, tgl:detectDate(lines)};
+    if(j==='exc'){ var e = parseExc(lines, codes); return Object.assign({}, base, {found:e.found, anon:e.anon}); }
+    return Object.assign({}, base, {found: j==='rps' ? parseRps(lines, codes) : parseAr(lines, codes)});
+  }
+
+  async function pdfRead(f){
+    await pastikanLib('pdf');
+    if(!workerUrl){
+      var w = await (await fetch(LIB.pdfWorker)).text();
+      workerUrl = URL.createObjectURL(new Blob([w], {type:'text/javascript'}));
+    }
+    pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
+    var pdf = await pdfjsLib.getDocument({data: await f.arrayBuffer()}).promise;
+    var lines = [], first;
+    for(var p=1; p<=pdf.numPages; p++){
+      var pg = await pdf.getPage(p); if(p===1) first = pg;
+      var tc = await pg.getTextContent(), g = [];
+      tc.items.forEach(function(it){
+        if(!it.str.trim()) return;
+        var y = Math.round(it.transform[5]);
+        var r = g.find(function(r){ return Math.abs(r.y-y)<=3; }); if(!r){ r = {y:y, it:[]}; g.push(r); }
+        r.it.push([it.transform[4], it.str.trim()]);
+      });
+      g.sort(function(a,b){ return b.y-a.y; }).forEach(function(r){ lines.push(r.it.sort(function(a,b){ return a[0]-b[0]; }).map(function(x){ return x[1]; }).join(' ')); });
+    }
+    return {lines:lines, first:first};
+  }
+  async function pageToB64(pg){
+    var vp = pg.getViewport({scale:2}), c = document.createElement('canvas');
+    c.width = vp.width; c.height = vp.height;
+    await pg.render({canvasContext:c.getContext('2d'), viewport:vp}).promise;
+    return c.toDataURL('image/jpeg', .9).split(',')[1];
+  }
+  var b64of = function(f){ return new Promise(function(ok,no){ var r = new FileReader(); r.onload = function(){ ok(r.result.split(',')[1]); }; r.onerror = no; r.readAsDataURL(f); }); };
+  // foto dikecilkan dulu (maks 1600px) supaya kiriman ke server ringan
+  async function fotoB64(f){
+    try{
+      var url = URL.createObjectURL(f), img = new Image();
+      await new Promise(function(ok,no){ img.onload = ok; img.onerror = no; img.src = url; });
+      var sk = Math.min(1, 1600/Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width*sk); c.height = Math.round(img.height*sk);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      return c.toDataURL('image/jpeg', .85).split(',')[1];
+    }catch(e){ return b64of(f); }
+  }
+
+  // ---- foto / scan: prompt dibangun di sini, pembacaan lewat server (kunci Gemini tidak ada di HP)
+  function buatPrompt(sel, codes){
+    var hint = sel==='auto' ? 'Tentukan sendiri jenisnya.' : 'Jenisnya sudah pasti "'+sel+'".';
+    return 'Dokumen ini laporan salesman. Ada tiga jenis: "ar" = AR Aging Schedule by Salesman (kolom Ending AR dan Current Debt per salesman), "rps" = laporan kunjungan per salesman berisi RPS, EFF.CALL RPS, dan Item Sold, "exc" = laporan penjualan yang punya baris "Exc.VAT". '+hint+
+      ' Kode salesman yang dicari: '+codes.filter(Boolean).join(', ')+
+      '. Jenis ar: ambil ending_ar dan current_debt dari baris salesman (jangan baris Grand Total). Jenis exc: ambil exc_vat = angka pertama (paling kiri) pada baris "Exc.VAT" (bukan baris Total Incl.VAT atau Sub Total), mtd_exc_vat = angka ketiga dari kiri pada baris itu, target = angka keempat, yield_pct = angka kelima (persen, tanpa tanda %); kode boleh null jika tidak tertera di dokumen. Jenis rps: ambil rps (angka setelah "RPS :" di awal baris), eff_call_rps (angka setelah "EFF.CALL RPS :", bukan persen), item_sold (angka setelah "Item Sold :", bukan "Item Sold per Eff. Call"), eff_call_pct (angka persen di kanan angka EFF.CALL RPS, misalnya 73.33 tanpa tanda %), avg_item (angka setelah "Item Sold per Eff. Call :", misalnya 7.50). '+
+      'Balas hanya JSON: {"jenis":"ar, rps, atau exc","tanggal":"YYYY-MM-DD","rows":[{"kode":"S001","nama":"...","ending_ar":0,"current_debt":0,"rps":0,"eff_call_rps":0,"item_sold":0,"eff_call_pct":0,"avg_item":0,"exc_vat":0,"mtd_exc_vat":0,"target":0,"yield_pct":0}]}. '+
+      'Tanggal adalah tanggal data laporan (format bulan/hari/tahun, contoh 11/5/2026 = 2026-11-05), bukan tanggal cetak; kosongkan jika tidak ada. Angka tanpa pemisah ribuan. Lewati kode yang tidak ada di dokumen; isi null untuk field yang tidak relevan.';
+  }
+  async function bacaFoto(b64, mime, sel, ctx){
+    if(!ctx.foto) throw new Error('Pembacaan foto belum tersedia');
+    var teks = await ctx.foto(b64, mime, buatPrompt(sel, ctx.codes));
+    var data = JSON.parse(teks), codes = ctx.codes;
+    var j = sel==='auto' ? (['rps','exc'].indexOf(data.jenis)>=0 ? data.jenis : 'ar') : sel;
+    var found = {}, anon = [];
+    (data.rows||[]).forEach(function(x){
+      var k = String(x.kode||'').toUpperCase();
+      if(j==='exc'){ if(x.exc_vat==null) return;
+        var o = {exc:x.exc_vat, mtd:x.mtd_exc_vat, target:x.target, yield:x.yield_pct==null ? undefined : x.yield_pct/100};
+        if(codes.indexOf(k)>=0) found[k] = Object.assign({nama:x.nama||''}, o); else if(!k) anon.push(o); return; }
+      if(codes.indexOf(k)<0) return;
+      found[k] = j==='rps' ? {nama:x.nama||'', rps:x.rps, eff:x.eff_call_rps, effPct:x.eff_call_pct==null ? undefined : x.eff_call_pct/100, item:x.item_sold, avgItem:x.avg_item}
+                           : {nama:x.nama||'', ending:x.ending_ar, debt:x.current_debt};
+    });
+    return {jenis:j, tgl:/^\d{4}-\d{2}-\d{2}$/.test(data.tanggal||'') ? data.tanggal : '', found:found, anon:anon};
+  }
+
+
+  // ================================================================
+  // ARGS2 — AR Aging Schedule DETAIL BY INVOICE (per salesman, per toko, per invoice)
+  // Dibaca berdasarkan POSISI KOLOM di PDF (Code | Name | Address | Phone | Order | Due | Invoice | ... | Current | 1-7 | 8-30 | 31-60 | 61-90 | 91-360 | >360 | Remark)
+  // ================================================================
+  var BLN = {Jan:1,Feb:2,Mar:3,Apr:4,May:5,Jun:6,Jul:7,Aug:8,Sep:9,Oct:10,Nov:11,Dec:12};
+  function tglArgs(s){
+    var m = String(s).match(/^(\d{2})\/([A-Za-z]{3})\/(\d{4})$/);
+    return (m && BLN[m[2]]) ? m[3]+'-'+String(BLN[m[2]]).padStart(2,'0')+'-'+m[1] : '';
+  }
+  function numArgs(s){ var t = String(s).replace(/,/g,'').trim(); return /^-?\d+(\.\d+)?$/.test(t) ? Number(t) : NaN; }
+
+  // kelompokkan item teks 1 halaman menjadi baris: [{items:[[x,teks,lebar],...]}] dari atas ke bawah
+  function kelompokBaris(items){
+    var g = [];
+    items.forEach(function(it){
+      if(!String(it.str).trim()) return;
+      var y = Math.round(it.transform[5]), r = g.find(function(r){ return Math.abs(r.y-y) <= 3; });
+      if(!r){ r = {y:y, items:[]}; g.push(r); }
+      r.items.push([Math.round(it.transform[4]), String(it.str).trim(), it.width||0]);
+    });
+    return g.sort(function(a,b){ return b.y-a.y; }).map(function(r){ return {items:r.items.sort(function(a,b){ return a[0]-b[0]; })}; });
+  }
+
+  function adalahJudulArgs2(l){ return /AR\s*AGING\s*SCHEDULE\s*DETAIL\s*BY\s*INVOICE/i.test(l.items.map(function(i){ return i[1]; }).join(' ')); }
+  // semua salesman dalam 1 file ARGS2 (dipakai supervisor)
+  function parseArgs2Semua(lines, codes){
+    var perKode = {}, asOf = '', cetak = '';
+    codes.forEach(function(k){ var r = parseArgs2(lines, k); if(!asOf) asOf = r.asOf; if(!cetak) cetak = r.cetak; if(r.ada) perKode[k] = r; });
+    return {perKode:perKode, asOf:asOf, cetak:cetak};
+  }
+  function parseArgs2(lines, kode){
+    var res = {ada:false, nama:'', asOf:'', cetak:'', rows:[], sub:null, dilewati:0};
+    var cur = null, xAddr = 132, xNum = 560, xOrderRef = 269;
+    lines.forEach(function(L){
+      var it = L.items;
+      // alamat panjang kadang menempel dengan tanggal order dalam 1 teks -> pisahkan
+      if(it.some(function(i){ return !tglArgs(i[1]) && /\s\d{2}\/[A-Za-z]{3}\/\d{4}$/.test(i[1]); })){
+        var it2 = [];
+        it.forEach(function(i){
+          var m = i[1].match(/^(.*\S)\s+(\d{2}\/[A-Za-z]{3}\/\d{4})$/);
+          if(m && tglArgs(m[2]) && !tglArgs(i[1])){ it2.push([i[0], m[1], i[2]]); it2.push([Math.max(i[0]+1, xOrderRef), m[2], 0]); }
+          else it2.push(i);
+        });
+        it = it2.sort(function(a,b){ return a[0]-b[0]; });
+      }
+      var txt = it.map(function(i){ return i[1]; }).join(' ').trim();
+      it.forEach(function(i){
+        if(/^\d{1,2}\/\d{1,2}\/20\d{2}$/.test(i[1]) && !res.cetak){ var p = i[1].split('/'); res.cetak = p[2]+'-'+p[0].padStart(2,'0')+'-'+p[1].padStart(2,'0'); }
+        if(/^20\d{2}-\d{2}-\d{2}$/.test(i[1]) && !res.asOf) res.asOf = i[1];
+      });
+      var h = txt.match(/^(S\d{3})\s*-\s*(.*)$/i);
+      if(h){ cur = h[1].toUpperCase(); if(cur === kode){ res.ada = true; res.nama = h[2].trim(); } return; }
+      if(/Route\s+Code\s+Name/i.test(txt)){ it.forEach(function(i){ if(i[1]==='Address') xAddr = i[0]; }); return; }
+      if(cur !== kode) return;
+      if(/^Sub\s*Total\s*By\s*Salesman/i.test(txt)){
+        var nn = it.map(function(i){ return numArgs(i[1]); }).filter(function(n){ return !isNaN(n); });
+        if(nn.length >= 8) res.sub = nn.slice(-8); return;
+      }
+      var dts = it.filter(function(i){ return tglArgs(i[1]); });
+      if(dts.length < 2) return;
+      xOrderRef = dts[0][0] >= 250 ? dts[0][0] : xOrderRef;
+      var xOrder = dts[0][0], kodeToko = '', nama = [], alamat = [], telp = '';
+      it.forEach(function(i){
+        if(i[0] >= xOrder - 2) return;
+        var s = i[1], x = i[0];
+        if(x < 35) return;                                         // kolom Route (mis. S01911)
+        if(!kodeToko && /^\d+$/.test(s) && x < 70){ kodeToko = s; return; }
+        if(x < xAddr - 3) nama.push(s);
+        else if(/^\d{1,16}$/.test(s) && x >= xAddr + 60) telp = s;
+        else alamat.push(s);
+      });
+      var nums = it.filter(function(i){ return i[0] >= xNum; }).map(function(i){ return numArgs(i[1]); }).filter(function(n){ return !isNaN(n); });
+      if(!kodeToko || nums.length !== 7){ res.dilewati++; return; }
+      var invoice = it.filter(function(i){ return i[0] > xOrder + 60 && i[0] < xOrder + 120 && /^\d+$/.test(i[1]); }).map(function(i){ return i[1]; })[0] || '';
+      var remark = it.filter(function(i){ return i[0] >= 930 && isNaN(numArgs(i[1])); }).map(function(i){ return i[1]; }).join(' ');
+      res.rows.push({kode:kodeToko, nama:nama.join(' '), alamat:alamat.join(' '), telp:telp, order:tglArgs(dts[0][1]), due:tglArgs(dts[1][1]),
+                     invoice:invoice, remark:remark, cur:nums[0], b:nums.slice(1)});
+    });
+    return res;
+  }
+
+  // pilih invoice yang masih menjadi tagihan: jatuh tempo & belum dibayar (nilai overdue > 0).
+  // NKR / credit note (nilai negatif) tidak ikut. sertakanCurrent=true: ikut yang belum jatuh tempo.
+  function podDariArgs2(res, opt){
+    opt = opt || {};
+    return res.rows.filter(function(r){
+      if(/NKR|CREDIT/i.test(r.remark)) return false;
+      var od = r.b.reduce(function(a,b){ return a+b; }, 0);
+      return od > 0 || (opt.sertakanCurrent && r.cur > 0);
+    }).map(function(r){
+      var od = r.b.reduce(function(a,b){ return a+b; }, 0);
+      return Object.assign({}, r, {total: od > 0 ? od : r.cur});
+    });
+  }
+
+  async function pdfReadItems(f){
+    await pastikanLib('pdf');
+    if(!workerUrl){
+      var w = await (await fetch(LIB.pdfWorker)).text();
+      workerUrl = URL.createObjectURL(new Blob([w], {type:'text/javascript'}));
+    }
+    pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
+    var pdf = await pdfjsLib.getDocument({data: await f.arrayBuffer()}).promise, lines = [];
+    for(var p=1; p<=pdf.numPages; p++){
+      var tc = await (await pdf.getPage(p)).getTextContent();
+      kelompokBaris(tc.items).forEach(function(l){ lines.push(l); });
+    }
+    return lines;
+  }
+  async function bacaArgs2(f, kode){
+    if(((f.name.split('.').pop()||'').toLowerCase()) !== 'pdf') throw new Error('ARGS2 harus berupa file PDF');
+    var lines = await pdfReadItems(f);
+    if(!lines.length) throw new Error('PDF tidak berisi teks (hasil scan belum didukung)');
+    if(!lines.some(adalahJudulArgs2))
+      throw new Error('Ini bukan laporan ARGS2 (AR Aging Schedule Detail By Invoice)');
+    return parseArgs2(lines, kode);
+  }
+
+  async function bacaFile(f, sel, ctx){
+    var e = (f.name.split('.').pop()||'').toLowerCase();
+    if(['xls','xlsx','xlsm','csv'].indexOf(e)>=0){
+      await pastikanLib('xlsx');
+      var wb = XLSX.read(await f.arrayBuffer(), {type:'array'}), lines = [];
+      wb.SheetNames.forEach(function(n){ XLSX.utils.sheet_to_json(wb.Sheets[n], {header:1, defval:''}).forEach(function(r){ lines.push(r.join(' ')); }); });
+      return fromLines(lines, sel, ctx);
+    }
+    if(e==='pdf'){
+      var rd = await pdfRead(f);
+      if(rd.lines.join('').length<30) return bacaFoto(await pageToB64(rd.first), 'image/jpeg', sel, ctx);
+      return fromLines(rd.lines, sel, ctx);
+    }
+    if(f.type && f.type.indexOf('image/')===0) return bacaFoto(await fotoB64(f), 'image/jpeg', sel, ctx);
+    throw new Error('format belum didukung');
+  }
+
+  // baca maksimal 3 file sekaligus; hasil dikelompokkan per jenis (ar / rps / exc)
+  async function bacaBanyak(files, opt){
+    var fl = Array.prototype.slice.call(files).filter(Boolean).slice(0,4), batch = {}, notes = [];
+    var ctx = {codes:(opt.codes||[]).filter(Boolean), rpsDef:opt.rpsDef||30, foto:opt.foto};
+    var sel = fl.length>1 ? 'auto' : (opt.sel||'auto');
+    for(var i=0;i<fl.length;i++){
+      var f = fl[i]; if(opt.onStatus) opt.onStatus('Membaca '+(i+1)+' dari '+fl.length+': '+f.name+'...');
+      try{
+        if(((f.name.split('.').pop()||'').toLowerCase()) === 'pdf'){          // ARGS2 (detail per invoice) dikenali dari judulnya
+          var its = null; try{ its = await pdfReadItems(f); }catch(e0){}
+          if(its && its.some(adalahJudulArgs2)){
+            var inf = parseArgs2Semua(its, ctx.codes);
+            if(batch.args2) notes.push('Ada dua file ARGS2, dipakai '+f.name+'.');
+            batch.args2 = {jenis:'args2', tgl:(inf.cetak||inf.asOf), asOf:inf.asOf, cetak:inf.cetak, perKode:inf.perKode, found:{}, anon:[], src:f.name};
+            notes.push('ARGS2: '+Object.keys(inf.perKode).length+' salesman terbaca dari '+f.name+'.');
+            continue;
+          }
+        }
+        var res = await bacaFile(f, sel, ctx);
+        if(res.note) notes.push(res.note);
+        if(batch[res.jenis]) notes.push('Ada dua file '+LABEL[res.jenis]+', dipakai '+f.name+'.');
+        batch[res.jenis] = Object.assign({}, res, {src:f.name});
+      }catch(err){ notes.push(f.name+': '+(err.message||err)+'.'); }
+    }
+    // salesman: file tanpa kode di dalamnya otomatis dianggap milik kodenya sendiri
+    if(opt.kodeDefault){
+      Object.keys(batch).forEach(function(j){ var b = batch[j];
+        if(!Object.keys(b.found).length && b.anon && b.anon.length) b.found[opt.kodeDefault] = Object.assign({nama:''}, b.anon[0]); });
+    }
+    return {batch:batch, notes:notes};
+  }
+
+  // gabungkan hasil per jenis menjadi 1 baris per kode: {kode, nama, rps, eff, item, exc, mtd, ending, debt}
+  function gabungkan(batch){
+    var map = {};
+    ['ar','rps','exc'].forEach(function(j){
+      var b = batch[j]; if(!b) return;
+      Object.keys(b.found).forEach(function(k){
+        var r = b.found[k], o = map[k] || (map[k] = {kode:k, nama:''});
+        if(r.nama && !o.nama) o.nama = r.nama;
+        if(j==='ar'){ o.ending = r.ending; o.debt = r.debt; }
+        if(j==='rps'){ o.rps = r.rps; o.eff = r.eff; o.item = r.item; }
+        if(j==='exc'){ o.exc = r.exc; o.mtd = r.mtd; }
+      });
+    });
+    return map;
+  }
+  function sumberDari(batch){ return ['ar','rps','exc'].filter(function(j){ return batch[j]; }).join(','); }
+  function tanggalDari(batch){ var t = ''; ['ar','rps','exc','args2'].forEach(function(j){ if(!t && batch[j] && batch[j].tgl) t = batch[j].tgl; }); return t; }
+
+  return {parseArgs2Semua:parseArgs2Semua, parseArgs2:parseArgs2, podDariArgs2:podDariArgs2, bacaArgs2:bacaArgs2, kelompokBaris:kelompokBaris, tglArgs:tglArgs, bacaFoto:bacaFoto, buatPrompt:buatPrompt, bacaBanyak:bacaBanyak, bacaFile:bacaFile, gabungkan:gabungkan, sumberDari:sumberDari, tanggalDari:tanggalDari,
+          parseAr:parseAr, parseRps:parseRps, parseExc:parseExc, parseSalesBook:parseSalesBook, detectDate:detectDate, fromLines:fromLines, LABEL:LABEL};
+})();
+
+// ================================================================
+// TAB IMPOR (supervisor) — memakai ImporCore
+// ================================================================
+let imporBatch = {}, imporRows = {}, imporFiles = [], imporDriveAktif = false;
+const IMPOR_KOLOM = [['rps','RPS / Call'],['eff','EC'],['item','Item'],['exc','Sales Hi'],['mtd','Sales MTD'],['ending','Ending AR'],['debt','Curr. Debt']];
+
+function imporHariIni(){ const n = new Date(); return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0'); }
+function imporRpsDef(){ return Number((document.getElementById('impRps')||{}).value) || 30; }
+
+async function imporFotoServer(b64, mime, prompt){
+  const r = await fetch(GAS_URL, {method:'POST', body:JSON.stringify({action:'baca_foto', password:pw, b64:b64, mime:mime, prompt:prompt})});
+  const d = await r.json();
+  if(!d.ok) throw new Error(d.msg || 'Gagal membaca foto');
+  return d.text;
+}
+
+function imporTabDibuka(){
+  const tg = document.getElementById('imporTgl');
+  if(tg && !tg.value) tg.value = imporHariIni();
+  const rd = localStorage.getItem('impor_rps_def'); if(rd) document.getElementById('impRps').value = rd;
+  imporPengaturanMuat(); imporMuatTersimpan();
+  const dz = document.getElementById('imporDrop');
+  if(dz && !dz._siap){
+    dz._siap = true;
+    ['dragenter','dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.style.borderColor = 'var(--accent)'; dz.style.background = 'rgba(59,130,246,.08)'; }));
+    ['dragleave','drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.style.borderColor = ''; dz.style.background = ''; }));
+    dz.addEventListener('drop', e => { if(e.dataTransfer && e.dataTransfer.files.length) imporPilihFile(e.dataTransfer.files); });
+  }
+}
+
+async function imporPilihFile(files){
+  files = Array.from(files||[]); if(!files.length) return;
+  const st = document.getElementById('imporStatus'), cat = document.getElementById('imporCatatan');
+  st.style.display = 'block'; st.textContent = 'Membaca file...'; cat.innerHTML = '';
+  imporFiles = files.slice(0,4);
+  try{
+    const res = await ImporCore.bacaBanyak(files, {codes:KODE.slice(), rpsDef:imporRpsDef(), foto:imporFotoServer,
+                                                  onStatus:t => { st.textContent = t; }});
+    imporBatch = res.batch;
+    cat.innerHTML = res.notes.map(n => '• '+escAttr(n)).join('<br>');
+    imporGabung();
+    const tgl = ImporCore.tanggalDari(imporBatch);
+    if(tgl) document.getElementById('imporTgl').value = tgl;
+    const jml = Object.keys(imporBatch).map(j => ImporCore.LABEL[j]).join(', ');
+    st.textContent = Object.keys(imporBatch).length ? '✓ Terbaca: '+jml+(tgl ? ' · tanggal '+tgl : ' · tanggal tidak terdeteksi, pilih manual') : 'Tidak ada data yang terbaca.';
+    imporMuatTersimpan();
+  }catch(e){ st.textContent = ''; cat.textContent = 'Gagal membaca: '+(e.message||e); }
+}
+
+// kode anonim (file tanpa kode salesman): pilih kode dulu
+function imporRenderAnon(){
+  const box = document.getElementById('imporAnon'); let h = '';
+  Object.keys(imporBatch).forEach(j => {
+    const b = imporBatch[j];
+    if(b.anon && b.anon.length && !Object.keys(b.found).length){
+      h += '<div style="margin-top:10px;padding:10px;border:1px dashed var(--orange);border-radius:10px;font-size:12px">File '+ImporCore.LABEL[j]+' tidak mencantumkan kode salesman. Milik siapa? '+
+        '<div style="display:flex;gap:8px;margin-top:8px"><select id="imporAnon_'+j+'" style="flex:1;padding:8px;border-radius:8px;border:1.5px solid var(--border);background:var(--bg);color:var(--text)">'+
+        KODE.map(k => '<option>'+k+'</option>').join('')+'</select>'+
+        '<button onclick="imporPakaiAnon(\''+j+'\')" style="background:var(--accent);color:#fff;border:none;border-radius:8px;padding:0 14px;font-weight:700;cursor:pointer">Pakai</button></div></div>';
+    }
+  });
+  box.innerHTML = h;
+}
+function imporPakaiAnon(j){
+  const k = document.getElementById('imporAnon_'+j).value, b = imporBatch[j];
+  b.found[k] = Object.assign({nama:''}, b.anon[0]); b.anon = [];
+  imporGabung();
+}
+
+function imporGabung(){
+  imporRows = ImporCore.gabungkan(imporBatch);
+  imporRenderAnon();
+  imporRenderArgs();
+  const ada = Object.keys(imporRows).length;
+  document.getElementById('imporHasil').classList.toggle('hidden', !ada && !Object.keys(imporBatch).length);
+  imporRender();
+}
+
+function imporRender(){
+  const ks = KODE.filter(k => imporRows[k]);
+  const box = document.getElementById('imporTabel');
+  if(!ks.length){ box.innerHTML = imporBatch.args2 ? '' : '<div class="empty-st" style="padding:14px"><p>Belum ada data untuk salesman yang terdaftar.</p></div>'; return; }
+  let h = '<table style="border-collapse:collapse;font-size:12px;min-width:640px;width:100%"><thead><tr><th style="text-align:left;padding:6px 4px;color:var(--muted2);font-size:10px">KODE</th>'+
+    IMPOR_KOLOM.map(c => '<th style="padding:6px 4px;color:var(--muted2);font-size:10px;text-align:center">'+c[1]+'</th>').join('')+'</tr></thead><tbody>';
+  ks.forEach(k => {
+    h += '<tr><td style="padding:5px 4px;font-weight:800;color:var(--accent)">'+k+'</td>';
+    IMPOR_KOLOM.forEach(c => {
+      const v = imporRows[k][c[0]], kosong = (v===undefined || v===null || v==='');
+      h += '<td style="padding:3px"><input type="number" step="any" id="ii_'+k+'_'+c[0]+'" value="'+(kosong?'':v)+'" '+
+        'style="width:100%;min-width:78px;padding:7px 6px;border-radius:7px;font-size:12px;text-align:right;color:var(--text);background:'+(kosong?'rgba(245,158,11,.12)':'var(--bg)')+';'+
+        'border:1.5px solid '+(kosong?'var(--orange)':'var(--border)')+'"></td>';
+    });
+    h += '</tr>';
+  });
+  box.innerHTML = h+'</tbody></table>';
+}
+
+function imporAmbilRows(){
+  const out = [];
+  KODE.forEach(k => {
+    if(!imporRows[k]) return;
+    const r = {kode:k};
+    IMPOR_KOLOM.forEach(c => { const el = document.getElementById('ii_'+k+'_'+c[0]); if(el && el.value !== '') r[c[0]] = Number(el.value); });
+    out.push(r);
+  });
+  return out;
+}
+
+async function imporKirimFileAsli(tgl){
+  if(!imporDriveAktif) return;
+  for(const f of imporFiles){
+    if(f.size > 8*1024*1024) continue;     // file besar dilewati agar tidak gagal
+    try{
+      const b64 = await new Promise((ok,no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(f); });
+      await fetch(GAS_URL, {method:'POST', body:JSON.stringify({action:'impor_simpan', password:pw, tanggal:tgl, rows:[], sumber:'', file:{name:f.name, mime:f.type, b64:b64}})});
+    }catch(e){}
+  }
+}
+
+// ── ARGS2 (supervisor): POD semua salesman dari 1 file ──
+let imporArgs = null;
+function imporPod(kode){        // invoice jatuh tempo 1 salesman (opsi: sertakan yang belum jatuh tempo)
+  const a = imporArgs && imporArgs.perKode[kode]; if(!a) return [];
+  const cb = document.getElementById('imporArgsCur');
+  return ImporCore.podDariArgs2(a, {sertakanCurrent: !!(cb && cb.checked)});
+}
+function imporRenderArgs(){
+  const box = document.getElementById('imporArgsBox'); if(!box) return;
+  const cb0 = document.getElementById('imporArgsCur'), cek = !!(cb0 && cb0.checked);
+  imporArgs = imporBatch.args2 || null;
+  if(!imporArgs){ box.innerHTML = ''; return; }
+  const ks = KODE.filter(k => imporArgs.perKode[k]);
+  let h = '<div style="margin:6px 0 12px;padding:12px;border:1.5px dashed var(--border);border-radius:12px">'+
+    '<div style="font-size:11px;font-weight:800;color:var(--orange);letter-spacing:1px">ARGS2 — POD PER SALESMAN</div>'+
+    '<div style="font-size:11px;color:var(--muted2);margin:3px 0 8px">Data per '+tglIdn(imporArgs.tgl)+' · '+ks.length+' salesman terbaca</div>';
+  h += '<label style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);margin-bottom:8px;cursor:pointer"><input type="checkbox" id="imporArgsCur" '+(cek?'checked ':'')+'onchange="imporRenderArgs()" style="width:16px;height:16px"> Sertakan juga yang belum jatuh tempo</label>';
+  if(ks.length){
+    h += '<table style="border-collapse:collapse;font-size:12px;width:100%"><thead><tr style="color:var(--muted2);font-size:10px"><th style="text-align:left;padding:4px">KODE</th><th>OUTLET</th><th>INVOICE</th><th style="text-align:right">TAGIHAN (Rp)</th></tr></thead><tbody>';
+    ks.forEach(k => {
+      const pod = imporPod(k), toko = {}; pod.forEach(x => { toko[x.kode] = 1; });
+      h += '<tr style="border-top:1px solid var(--border)"><td style="padding:6px 4px;font-weight:800;color:var(--accent)">'+k+'</td><td style="text-align:center">'+Object.keys(toko).length+'</td><td style="text-align:center">'+pod.length+'</td><td style="text-align:right">'+fmtAngka(pod.reduce((a,x)=>a+x.total,0))+'</td></tr>';
+    });
+    h += '</tbody></table>';
+  } else h += '<div style="font-size:12px;color:var(--orange)">Tidak ada kode salesman terdaftar yang ditemukan di file ini.</div>';
+  box.innerHTML = h+'</div>';
+}
+
+async function imporSimpan(terbitkan){
+  const tgl = document.getElementById('imporTgl').value, rows = imporAmbilRows();
+  if(!tgl){ showToast('Pilih tanggal data dulu', true); return; }
+  if(!rows.length && !imporArgs){ showToast('Belum ada data untuk disimpan', true); return; }
+  try{
+    const pesan = [];
+    if(rows.length){
+      const r = await fetch(GAS_URL, {method:'POST', body:JSON.stringify({action:'impor_simpan', password:pw, tanggal:tgl, rows:rows, sumber:ImporCore.sumberDari(imporBatch)})});
+      const d = await r.json();
+      if(!d.ok){ showToast(d.msg || 'Gagal menyimpan', true); return; }
+      pesan.push(d.tersimpan+' salesman');
+    }
+    if(imporArgs){
+      const kodes = Object.keys(imporArgs.perKode), items = [];
+      kodes.forEach(k => imporPod(k).forEach(x => items.push({kode:k, tokoKode:x.kode, toko:x.nama, order:x.order, due:x.due, invoice:x.invoice, remark:x.remark, cur:x.cur, b:x.b, total:x.total})));
+      const r2 = await fetch(GAS_URL, {method:'POST', body:JSON.stringify({action:'impor_pod_simpan', password:pw, tanggal:tgl, kodes:kodes, items:items})});
+      const d2 = await r2.json();
+      if(!d2.ok){ showToast(d2.msg || 'Gagal menyimpan ARGS2', true); return; }
+      pesan.push('ARGS2: '+d2.tersimpan+' invoice POD');
+    }
+    showToast('✓ Tersimpan — '+pesan.join(', ')+(terbitkan && rows.length ? ' — menerbitkan...' : ''));
+    imporKirimFileAsli(tgl);
+    if(terbitkan && rows.length) await imporTerbitkanTersimpan(); else imporMuatTersimpan();
+  }catch(e){ showToast('Koneksi gagal', true); }
+}
+
+async function imporMuatTersimpan(){
+  const tgl = (document.getElementById('imporTgl')||{}).value, box = document.getElementById('imporTersimpan');
+  if(!tgl || !box) return;
+  try{
+    const r = await fetch(GAS_URL, {method:'POST', body:JSON.stringify({action:'impor_list', password:pw, tanggal:tgl})});
+    const d = await r.json();
+    if(!d.ok){ box.innerHTML = '<div class="empty-st" style="padding:14px"><p>'+escAttr(d.msg||'Gagal memuat')+'</p></div>'; return; }
+    if(!d.rows.length){ box.innerHTML = '<div class="empty-st" style="padding:14px"><p>Belum ada data impor untuk '+tgl+'.</p></div>'; return; }
+    const ada = o => ['rps','eff','item'].every(f => o[f]!==null) ? '✅' : ((['rps','eff','item'].some(f => o[f]!==null)) ? '🟡' : '⬜');
+    box.innerHTML = '<table style="border-collapse:collapse;font-size:12px;width:100%"><thead><tr style="color:var(--muted2);font-size:10px"><th style="text-align:left;padding:4px">KODE</th><th>RPS</th><th>Sales</th><th>AR</th><th>POD</th><th style="text-align:left;padding-left:8px">STATUS</th></tr></thead><tbody>'+
+      d.rows.map(o => '<tr style="border-top:1px solid var(--border)"><td style="padding:7px 4px;font-weight:800;color:var(--accent)">'+o.kode+'</td>'+
+        '<td style="text-align:center">'+ada(o)+'</td><td style="text-align:center">'+(o.exc!==null?'✅':'⬜')+'</td><td style="text-align:center">'+((o.ending!==null&&o.debt!==null)?'✅':'⬜')+'</td>'+
+        '<td style="text-align:center">'+(o.pod_jumlah ? '✅ '+o.pod_jumlah : '⬜')+'</td>'+
+        '<td style="padding-left:8px;font-size:11px;color:var(--muted)">'+(o.laporan_ada ? '📄 laporan ada' : 'belum ada laporan')+(o.diterbitkan ? ' · terbit' : '')+'</td></tr>').join('')+'</tbody></table>'+
+      '<div style="font-size:10px;color:var(--muted2);margin-top:6px">✅ lengkap · 🟡 sebagian · ⬜ belum ada. RPS = Call/EC/Item; Sales = Exc VAT; AR = Ending AR + Current Debt; POD = jumlah invoice jatuh tempo dari ARGS2.</div>';
+  }catch(e){ box.innerHTML = '<div class="empty-st" style="padding:14px"><p>Koneksi gagal</p></div>'; }
+}
+
+// ── EXCEL dari FILE IMPOR (terpisah dari Excel laporan salesman: sumbernya hanya data yang di-drag di tab Impor) ──
+function teksTanggalExcel(dari, sampai){
+  const f = iso => new Date(iso+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+  return dari === sampai ? HARI[new Date(dari+'T00:00:00').getDay()]+', '+f(dari) : f(dari)+' s/d '+f(sampai);
+}
+async function genExcelImpor(){
+  try{
+    let dari = document.getElementById('imporXlDari').value, sampai = document.getElementById('imporXlSampai').value;
+    const tgData = (document.getElementById('imporTgl')||{}).value || imporHariIni();
+    if(!dari && !sampai){ dari = sampai = tgData; } else { dari = dari || sampai; sampai = sampai || dari; }
+    if(dari > sampai){ showToast('Tanggal dari tidak boleh lebih besar dari sampai', true); return; }
+    const sik = siklusUntukTanggal(sampai) || String(siklusAktif||'').trim();
+    const info = (siklusCache||[]).find(s => String(s[0]).trim() === sik);
+    const mulai = info ? String(info[1]).substring(0,10) : sampai.substring(0,8)+'01';
+    const dariFetch = mulai < dari ? mulai : dari;
+    const post = async (action, extra) => (await fetch(GAS_URL, {method:'POST', body:JSON.stringify(Object.assign({action:action, password:pw}, extra))})).json();
+    showToast('Mengambil data impor...');
+    const [ri, rp] = await Promise.all([post('impor_rentang', {dari:dariFetch, sampai:sampai}), post('impor_pod_baca', {dari:dari, sampai:sampai})]);
+    if(!ri.ok || !rp.ok){ showToast((ri.msg || rp.msg || 'Gagal mengambil data impor'), true); return; }
+    const dalam = ri.rows.filter(x => x.tanggal >= dari && x.tanggal <= sampai);
+    if(!dalam.length && !rp.rows.length){ showToast('Belum ada data impor '+(dari===sampai ? 'tanggal '+dari : dari+' s/d '+sampai)+' — drag file di tab Impor lalu Simpan dulu', true); return; }
+
+    const tMonth = {}, targetMap = {};      // target dari menu Target dashboard (bukan dari laporan salesman)
+    try{ const dt = await (await fetch(GAS_URL+'?action=get_all_targets&siklus='+encodeURIComponent(sik))).json();
+      (dt.targets||[]).forEach(t => { const k = String(t.kode).trim().toUpperCase(); tMonth[k] = targetRp(t.sales_tgt_month); targetMap[k] = {tytd:parseN(t.ytd_bulan_target)||0, aop:parseN(t.target_aop)||0}; }); }catch(e){}
+
+    // POD: posisi terakhir (tanggal impor terakhir dalam rentang) per salesman
+    const podPer = {}, podMap = {};
+    rp.rows.forEach(p => { (podPer[p.kode] = podPer[p.kode] || []).push(p); });
+    Object.keys(podPer).forEach(k => { const mx = podPer[k].reduce((m,p) => p.tanggal > m ? p.tanggal : m, ''); podMap[k] = podPer[k].filter(p => p.tanggal === mx); });
+    const kodeAda = {}; dalam.forEach(x => { kodeAda[x.kode] = 1; });          // baris angka hanya untuk salesman yang punya data RPS/Exc/AR
+
+    const jml = (arr, f) => arr.reduce((a,x) => a + (Number(x[f])||0), 0);
+    const terakhir = (arr, f) => { let b = null; arr.forEach(x => { if(x[f] !== null && x[f] !== undefined && (!b || x.tanggal >= b.tanggal)) b = x; }); return b; };
+    const map = {};
+    Object.keys(kodeAda).forEach(k => {
+      const rk = ri.rows.filter(x => x.kode === k), dr = dalam.filter(x => x.kode === k);
+      const cum = rk.filter(x => x.tanggal >= mulai && x.tanggal <= sampai);      // MTD = jumlah hari yang sudah diimpor dalam siklus
+      const bm = terakhir(cum, 'mtd'), ba = terakhir(dr, 'ending'), bd = terakhir(dr, 'debt');
+      map[k] = {'EC Call Day':jml(dr,'rps'), 'EC Call MTD':jml(cum,'rps'), 'EC Hi Tk':jml(dr,'eff'), 'EC MTD Tk':jml(cum,'eff'),
+                'Item Total Hi':jml(dr,'item'), 'Item Total MTD':jml(cum,'item'), 'Sales Target Month':tMonth[k]||0,
+                'Sales Hi Val':jml(dr,'exc'), 'Sales MTD Val':(bm ? bm.mtd : jml(cum,'exc')),
+                'OD Target':(ba ? ba.ending : 0), 'OD Realisasi':(bd ? bd.debt : 0), 'POD Outlets JSON':'[]', _tanpaOd:!(ba || bd)};
+    });
+
+    const daftar = daftarUrutanExcel(), namaMap = {}; daftar.forEach(k => { namaMap[k] = namaSlmExcel(k); });
+    const podExtra = {};
+    Object.keys(podMap).forEach(k => { podExtra[k] = podMap[k].map(p => ({src:'args2', toko:p.toko, kode:p.tokoKode, order:p.order, due:p.due, invoice:p.invoice, cur:p.cur,
+      b17:p.b[0], b830:p.b[1], b3160:p.b[2], b6190:p.b[3], b91360:p.b[4], b360:p.b[5], jumlah:String(p.total)})); });
+    const {rows, tot, pods} = susunDataExcelSS(map, daftar, targetMap, podExtra);
+    await muatExcelJS();
+    const wb = bangunWorkbookSS(window.ExcelJS, {rows, tot, pods, nama:namaMap, ss:String(SS_NAMA).toUpperCase(), siklus:sik, tglS:teksTanggalExcel(dari,sampai),
+      sumber:'file impor supervisor', sheetName:'Laporan Impor SS'});
+    const buf = await wb.xlsx.writeBuffer();
+    const blob = new Blob([buf], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = 'Impor_SS_'+String(SS_NAMA).toUpperCase()+'_'+(dari===sampai ? dari : dari+'_sd_'+sampai)+'.xlsx';
+    document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    showToast('✓ Excel dari file impor dibuat — cek folder Download');
+  }catch(e){ showToast('Gagal membuat Excel impor: '+e.message, true); }
+}
+
+async function imporTerbitkanTersimpan(){
+  const tgl = document.getElementById('imporTgl').value, out = document.getElementById('imporLaporan');
+  if(!tgl){ showToast('Pilih tanggal dulu', true); return; }
+  out.innerHTML = '<span class="spin-sm"></span> Menerbitkan...';
+  try{
+    const r = await fetch(GAS_URL, {method:'POST', body:JSON.stringify({action:'impor_terbitkan', password:pw, tanggal:tgl, timpa:document.getElementById('imporTimpa').checked})});
+    const d = await r.json();
+    if(!d.ok){ out.innerHTML = ''; showToast(d.msg || 'Gagal menerbitkan', true); return; }
+    const ikon = {diterbitkan:'✅', diperbarui:'🔄', dilewati:'⏭️', 'tidak lengkap':'⚠️'};
+    out.innerHTML = '<div style="font-size:12px;font-weight:700;margin-bottom:6px;color:var(--text)">'+d.siklus+' · '+d.diterbitkan+' baru, '+d.diperbarui+' diperbarui, '+d.dilewati+' dilewati, '+d.tidak_lengkap+' belum lengkap</div>'+
+      d.hasil.map(h => '<div style="font-size:12px;padding:5px 0;border-top:1px solid var(--border)">'+(ikon[h.status]||'•')+' <strong>'+h.kode+'</strong> — '+escAttr(h.info)+'</div>').join('');
+    showToast('✓ Selesai: '+(d.diterbitkan+d.diperbarui)+' laporan tercatat');
+    imporMuatTersimpan();
+    if(typeof loadData === 'function') loadData();
+  }catch(e){ out.innerHTML = ''; showToast('Koneksi gagal', true); }
+}
+
+async function imporPengaturanMuat(){
+  try{
+    const r = await fetch(GAS_URL, {method:'POST', body:JSON.stringify({action:'impor_pengaturan_get', password:pw})});
+    const d = await r.json(); if(!d.ok) return;
+    document.getElementById('impPass').value = d.upload_pass || '';
+    document.getElementById('impKeyStatus').textContent = d.gemini_set ? '✓ Kunci tersimpan di server (tidak ditampilkan). Isi lagi hanya jika ingin mengganti.' : 'Belum diatur — baca foto/scan belum bisa dipakai. Excel & PDF tidak membutuhkannya.';
+    imporDriveAktif = !!d.drive;
+    document.getElementById('impDriveStatus').textContent = d.drive ? '✓ File asli otomatis disimpan ke Google Drive.' : 'File asli tidak disimpan ke Drive (isi FOLDER_ID_IMPOR di Code.gs jika ingin diaktifkan).';
+  }catch(e){}
+}
+async function imporSimpanPengaturan(jenis){
+  const body = {action:'impor_pengaturan_set', password:pw};
+  if(jenis==='pass') body.upload_pass = document.getElementById('impPass').value.trim();
+  else body.gemini_key = document.getElementById('impKey').value.trim();
+  try{
+    const r = await fetch(GAS_URL, {method:'POST', body:JSON.stringify(body)}); const d = await r.json();
+    if(d.ok){ showToast('✓ '+d.msg); if(jenis==='key') document.getElementById('impKey').value = ''; imporPengaturanMuat(); } else showToast(d.msg, true);
+  }catch(e){ showToast('Koneksi gagal', true); }
+}
+</script>
+</body>
+</html>
