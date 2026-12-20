@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cara Pasang — Laporan Sales EFG Digital</title>
+<script src="gate.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box;margin:0}body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:linear-gradient(180deg,#eef2ff,#f4f6fb 300px);min-height:100vh;padding:28px 16px;color:#0f172a}
+.w{max-width:480px;margin:0 auto}h1{font-size:24px;letter-spacing:-.02em;margin:0 0 6px}p{color:#64748b;font-size:14px;line-height:1.6}
+.o{background:#fff;border:2px solid #e6e9f0;border-radius:18px;padding:18px;margin-top:14px;cursor:pointer;box-shadow:0 8px 24px rgba(16,24,40,.06);transition:.15s}
+.o.on{border-color:#4f46e5}.o>b{font-size:16px;display:block}.o small{display:block;color:#64748b;font-size:12.5px;margin-top:4px;line-height:1.5}
+.t{display:inline-block;font-size:11px;font-weight:800;color:#4f46e5;background:#eef2ff;padding:3px 9px;border-radius:999px;margin-bottom:8px}
+.d{display:none;margin-top:14px;padding-top:14px;border-top:1px dashed #e2e8f0;font-size:13px;color:#334155;line-height:1.75}.on .d{display:block}
+.d ol{margin-left:18px}.btn{display:block;width:100%;margin-top:14px;padding:13px;border:0;border-radius:12px;background:#16a34a;color:#fff;font:800 14px inherit;font-family:inherit;cursor:pointer;text-align:center;text-decoration:none}
+.back{display:block;text-align:center;margin-top:22px;font-size:12px;color:#94a3b8}</style></head><body><div class="w">
+<h1>Cara Pasang Aplikasi</h1><p>Pilih sesuai kenyamanan Anda. Dua-duanya berujung sama: aplikasi berjalan di Google Sheet milik Anda sendiri, data Anda terpisah.</p>
+<div class="o on" id="oM" onclick="pilih('M')"><span class="t">PASANG SENDIRI</span><b>🛠️ Cara Mandiri</b><small>Tanpa coding. Sekitar 5 menit, ±10 klik. Panduan ada di paket.</small>
+<div class="d"><ol><li>Buka link template dari penjual, klik <b>Make a copy</b>.</li><li>Di Sheet: <b>Extensions → Apps Script</b>.</li><li><b>Deploy → New deployment</b> → roda gigi → <b>Web app</b> (Execute as: Me, Who has access: Anyone) → Deploy.</li><li>Klik <b>Authorize access</b> → akun Google → Advanced → Go to … (unsafe) → Allow.</li><li>Kembali ke Sheet: menu <b>EFG Laporan → Lihat Link Aplikasi</b>. Selesai.</li></ol>
+<p style="margin-top:8px;font-size:12px">Link template dan file <b>PANDUAN-PEMBELI.txt</b> dikirim penjual setelah pembayaran. Macet? Anda bisa minta bantuan penjual kapan saja.</p></div></div>
+<div class="o" id="oP" onclick="pilih('P')"><span class="t">TERIMA BERES</span><b>🤝 Dipasangkan Penjual</b><small>Anda cukup siapkan akun Google (Gmail). Penjual yang memasang, Anda tinggal pakai.</small>
+<div class="d"><ol><li>Siapkan <b>Gmail</b> Anda dan laptop/HP yang bisa membuka Google Sheet.</li><li>Kirim pesan ke penjual lewat tombol di bawah, tentukan jadwal.</li><li>Penjual mendampingi langsung lewat <b>video call / berbagi layar</b>: membimbing dan mengerjakan langkah-langkahnya bersama Anda (±15 menit).</li><li>Satu-satunya yang harus Anda tekan sendiri adalah tombol <b>Authorize</b> (izin Google) di akun Anda.</li><li>Selesai: Anda menerima link Dashboard, link Form Salesman, dan password. Data tetap di Sheet milik Anda.</li></ol>
+<p style="margin-top:8px;font-size:12px">Penjual tidak memegang data Anda dan tidak perlu password Google Anda.</p>
+<a class="btn" id="wa" href="#" target="_blank" rel="noopener">💬 Minta Dipasangkan via WhatsApp</a></div></div>
+<a class="back" href="index.html">← Kembali</a></div>
+<script>function pilih(k){document.getElementById('oM').classList.toggle('on',k==='M');document.getElementById('oP').classList.toggle('on',k==='P');}
+var NO=(typeof SAWER!=="undefined"&&SAWER.WA_NOMOR)||""; var wa=document.getElementById('wa');
+if(NO){wa.href='https://wa.me/'+NO+'?text='+encodeURIComponent('Halo, saya sudah membeli Laporan Sales EFG. Mohon dipasangkan ke akun Google saya. Gmail saya: ');}else{wa.style.display='none';}</script></body></html>

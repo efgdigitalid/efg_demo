@@ -1087,7 +1087,6 @@ function renderRekapDay(data){
       <div class="status-banner ${n===KODE.length?'ok':'warn'}">
         ${n===KODE.length?'✅ SEMUA DATA VALID — Rekap siap dikirim':'⚠ '+n+'/'+KODE.length+' salesman sudah laporan'}
       </div>
-      <button class="btn-wa" onclick="genWADay()">📋 Generate Rekap WA</button>
     </div>
     <div id="waDayWrap"></div>`;
 }
@@ -1132,7 +1131,6 @@ function renderSpvReport(data){
       <div class="rrow"><span class="rk">Avg Collection</span><span class="rv">${totODTarget>0?((totODReal/totODTarget)*100).toFixed(1):'-'}%</span></div>
       <button class="btn-wa" style="margin:12px 16px 14px;width:calc(100% - 32px)" onclick="genWASpv()">📋 Generate WA Supervisor</button>
       <button class="btn-wa" style="margin:0 16px 14px;width:calc(100% - 32px)" onclick="genWAPushItem()">📋 Generate WA Push Item</button>
-      <button class="btn-wa" style="margin:0 16px 14px;width:calc(100% - 32px)" onclick="genExcelSS()">📊 Generate Excel Laporan Salesman</button>
     </div>`;
 }
 
