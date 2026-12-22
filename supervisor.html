@@ -666,6 +666,38 @@ input,select,textarea,button{max-width:100%;min-width:0}
         </div>
       </div>
 
+      <!-- Target Last Year (upload tabel) -->
+      <div class="fcard" style="margin-bottom:12px">
+        <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;color:var(--muted2);text-transform:uppercase;margin-bottom:8px">📥 Target Last Year (12 siklus)</div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:12px">Upload tabel Last Year (kolom: Nama salesman, Kode, Stok point, Siklus 1 … Siklus 12). Disimpan untuk 12 siklus; setiap siklus aktif otomatis memakai kolom siklus yang sama.</div>
+        <label for="lyFile" id="lyDrop" style="display:block;border:2px dashed var(--border);border-radius:14px;padding:22px 14px;text-align:center;cursor:pointer;background:var(--bg)">
+          <div style="font-size:28px;margin-bottom:6px">📊</div>
+          <div style="font-size:13px;font-weight:700;color:var(--text)">Tarik file Last Year ke sini atau ketuk untuk memilih</div>
+          <div style="font-size:11px;color:var(--muted2);margin-top:4px">XLSX · XLS · CSV</div>
+        </label>
+        <input type="file" id="lyFile" accept=".xlsx,.xls,.xlsm,.csv" style="display:none" onchange="lyPilihFile(this.files); this.value=''">
+        <div id="lyStatus" style="font-size:12px;color:var(--muted);margin-top:10px;display:none"></div>
+        <div id="lyPreview"></div>
+        <button id="lySimpanBtn" class="btn-add" style="display:none;margin:10px 0 0" onclick="lySimpan()">💾 Simpan Target Last Year</button>
+        <div id="lyTersimpan" style="margin-top:12px"></div>
+      </div>
+
+      <!-- MTD siklus sebelumnya (manual, untuk Target YTD kumulatif di Excel Impor) -->
+      <div class="fcard" style="margin-bottom:12px">
+        <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;color:var(--muted2);text-transform:uppercase;margin-bottom:8px">📥 MTD Siklus Sebelumnya</div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:12px">Format tabel sama dengan Last Year (Nama salesman, Kode, Stok point, Siklus 1 … Siklus 12), isinya <b>Sales MTD akhir</b> tiap siklus tahun berjalan. Dipakai untuk Target YTD kumulatif di Excel Rekap & Excel Impor; siklus yang kosong diambil dari laporan salesman (Rekap) / data impor (Impor).</div>
+        <label for="mtdFile" id="mtdDrop" style="display:block;border:2px dashed var(--border);border-radius:14px;padding:22px 14px;text-align:center;cursor:pointer;background:var(--bg)">
+          <div style="font-size:28px;margin-bottom:6px">🧾</div>
+          <div style="font-size:13px;font-weight:700;color:var(--text)">Tarik file MTD ke sini atau ketuk untuk memilih</div>
+          <div style="font-size:11px;color:var(--muted2);margin-top:4px">XLSX · XLS · CSV</div>
+        </label>
+        <input type="file" id="mtdFile" accept=".xlsx,.xls,.xlsm,.csv" style="display:none" onchange="mtdPilihFile(this.files); this.value=''">
+        <div id="mtdStatus" style="font-size:12px;color:var(--muted);margin-top:10px;display:none"></div>
+        <div id="mtdPreview"></div>
+        <button id="mtdSimpanBtn" class="btn-add" style="display:none;margin:10px 0 0" onclick="mtdSimpan()">💾 Simpan MTD Siklus Sebelumnya</button>
+        <div id="mtdTersimpan" style="margin-top:12px"></div>
+      </div>
+
       <!-- Pilih salesman -->
       <div class="fcard" style="margin-bottom:12px">
         <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;color:var(--muted2);
@@ -692,7 +724,7 @@ input,select,textarea,button{max-width:100%;min-width:0}
         <div class="fld">
           <label>Target YTD Bulan Ini (Rp)</label>
           <input type="number" id="tgt_ytd_bulan" placeholder="cth: 500000000">
-          <div style="font-size:10px;color:var(--muted2);margin-top:3px">Dipakai kolom "vs Target YTD" di Excel (Sales MTD dibandingkan dengan target ini)</div>
+          <div style="font-size:10px;color:var(--muted2);margin-top:3px">Tampil di form salesman. Excel memakai Target YTD kumulatif dari tabel Last Year; isian ini hanya cadangan bila tabel Last Year belum diupload.</div>
         </div>
         <div class="fld" style="margin-bottom:0">
           <label>Target AOP (Rp)</label>
@@ -1553,20 +1585,25 @@ function susunDataExcelSS(map, daftar, targetMap, podExtra){
       call:numAman(r['EC Call Day']),  callM:numAman(r['EC Call MTD']),
       ec:numAman(r['EC Hi Tk']),       ecM:numAman(r['EC MTD Tk']),
       itH:numAman(r['Item Total Hi']), itM:numAman(r['Item Total MTD']),
-      tM:targetRp(r['Sales Target Month']),
+      tM:(Number((targetMap[k]||{}).tM)||0) || targetRp(r['Sales Target Month']),   // target bulan dari menu Target (sama dgn Excel Impor); cadangan: isian laporan
       sHi:numAman(r['Sales Hi Val']),  sMTD:numAman(r['Sales MTD Val']),
       tytd:Number((targetMap[k]||{}).tytd)||0, aop:Number((targetMap[k]||{}).aop)||0,   // Target YTD Bulan Ini & Target AOP (menu Target)
+      ly:Number((targetMap[k]||{}).ly)||0, lyCum:Number((targetMap[k]||{}).lyCum)||0, mtdPrev:Number((targetMap[k]||{}).mtdPrev)||0,   // tabel Target Last Year
       ear:ear, cd:cd, od:(ear-cd), odAda:!r._tanpaOd,     // OD value = Ending AR - Current Debt (boleh negatif); odAda=false -> sel OD dikosongkan
       pod:bacaPodRow(r) };
   });
-  rows.forEach(x=>{ if(x.ada){ x.itHEc = x.itH>0 ? x.ec : 0; x.itMEc = x.itM>0 ? x.ecM : 0; x.ytdS = x.sMTD; x.aopS = x.sMTD; } });
-  const tot = {call:0,callM:0,ec:0,ecM:0,itH:0,itM:0,tM:0,sHi:0,sMTD:0,ear:0,cd:0,od:0,itHEc:0,itMEc:0,odN:0,ytdS:0,tytd:0,aopS:0,aop:0};
+  rows.forEach(x=>{ if(x.ada){ x.itHEc = x.itH>0 ? x.ec : 0; x.itMEc = x.itM>0 ? x.ecM : 0; x.ytdS = x.sMTD; x.aopS = x.sMTD; x.lyS = x.sMTD;
+    x.mtdYear = x.mtdPrev + x.sMTD;     // MTD Year = MTD siklus 1 s/d siklus sebelumnya + MTD siklus berjalan
+    // Target YTD dari tabel Last Year: target = LY siklus 1..n, realisasi = Sales MTD siklus 1..n-1 + MTD siklus berjalan
+    if(x.lyCum > 0){ x.tytd = x.lyCum; x.ytdS = x.mtdPrev + x.sMTD; } } });
+  const tot = {call:0,callM:0,ec:0,ecM:0,itH:0,itM:0,tM:0,sHi:0,sMTD:0,ear:0,cd:0,od:0,itHEc:0,itMEc:0,odN:0,ytdS:0,tytd:0,aopS:0,aop:0,lyS:0,ly:0,mtdYear:0};
   rows.forEach(x=>{
     if(!x.ada) return;
-    ['call','callM','ec','ecM','itH','itM','tM','sHi','sMTD','ear','cd','od','itHEc','itMEc'].forEach(f=>{ tot[f] += x[f]; });
+    ['call','callM','ec','ecM','itH','itM','tM','sHi','sMTD','ear','cd','od','itHEc','itMEc','mtdYear'].forEach(f=>{ tot[f] += x[f]; });
     if(x.odAda) tot.odN++;
     if(x.tytd > 0){ tot.ytdS += x.ytdS; tot.tytd += x.tytd; }     // hanya salesman yang punya target
     if(x.aop  > 0){ tot.aopS += x.aopS; tot.aop  += x.aop; }
+    if(x.ly   > 0){ tot.lyS  += x.lyS;  tot.ly   += x.ly; }
   });
   // daftar POD (urut: salesman -> jatuh tempo -> kode toko). POD manual lama (tanpa detail) tetap ikut dengan total saja.
   const pods = [];
@@ -1584,14 +1621,15 @@ function susunDataExcelSS(map, daftar, targetMap, podExtra){
 
 // Gabungkan beberapa baris salesman (satu Stock Point) menjadi satu baris/total, aturan sama dengan TOTAL
 function gabungBarisSS(list, kode){
-  const o = {kode, ada:false, hari:1, nslm:0, call:0,callM:0,ec:0,ecM:0,itH:0,itM:0,tM:0,sHi:0,sMTD:0,ear:0,cd:0,od:0,itHEc:0,itMEc:0,odN:0,ytdS:0,tytd:0,aopS:0,aop:0,odAda:false};
+  const o = {kode, ada:false, hari:1, nslm:0, call:0,callM:0,ec:0,ecM:0,itH:0,itM:0,tM:0,sHi:0,sMTD:0,ear:0,cd:0,od:0,itHEc:0,itMEc:0,odN:0,ytdS:0,tytd:0,aopS:0,aop:0,lyS:0,ly:0,mtdYear:0,odAda:false};
   list.forEach(x=>{
     if(!x.ada) return;
     o.ada = true; o.nslm++; o.hari = Math.max(o.hari, x.hari||1);
-    ['call','callM','ec','ecM','itH','itM','tM','sHi','sMTD','ear','cd','od','itHEc','itMEc'].forEach(f=>{ o[f] += x[f]; });
+    ['call','callM','ec','ecM','itH','itM','tM','sHi','sMTD','ear','cd','od','itHEc','itMEc','mtdYear'].forEach(f=>{ o[f] += x[f]; });
     if(x.odAda){ o.odN++; o.odAda = true; }
     if(x.tytd > 0){ o.ytdS += x.ytdS; o.tytd += x.tytd; }
     if(x.aop  > 0){ o.aopS += x.aopS; o.aop  += x.aop; }
+    if(x.ly   > 0){ o.lyS  += x.lyS;  o.ly   += x.ly; }
   });
   if(!o.nslm) o.nslm = list.length;
   return o;
@@ -1604,6 +1642,8 @@ function turunanSS(x){
            mtdP:bagi(x.sMTD,x.tM), odP:bagi(x.od,x.ear),
            // vs Target YTD / VS AOP = selisih Sales MTD terhadap target, dan persen selisihnya
            vsYtd:(x.tytd>0 ? x.ytdS - x.tytd : null), vsYtdP:(x.tytd>0 ? (x.ytdS - x.tytd)/x.tytd : null),
+           // Target Last Year (siklus yang sama): % = (Sales MTD - LY) / LY
+           lyP:(x.ly>0 ? ((x.lyS||0) - x.ly)/x.ly : null),
            vsAop:(x.aop>0  ? x.aopS - x.aop  : null), vsAopP:(x.aop>0  ? (x.aopS - x.aop)/x.aop   : null) };
 }
 function tglIdn(iso){ const p = String(iso||'').split('-'); return p.length===3 ? p[2]+'/'+p[1]+'/'+p[0] : ''; }
@@ -1634,7 +1674,7 @@ function bangunWorkbookSS(ExcelJS, c){
   const rb = v => (v===null || v===undefined || v==='') ? null : Math.round(v/1000);
 
   const SPON = !!c.grup;       // mode Stock Point: kolom STOK POINT setelah KODE, baris dikelompokkan per Stock Point
-  const LEB = [12,40,14.4,16,13,13,12,13,10,13,13,12,13,13,14];
+  const LEB = [12,40,14.4,16,13,13,12,13,10,13,13,14,12,13,13,14,13];
   (SPON ? [12,40,14.4,19].concat(LEB.slice(3)) : LEB).forEach((w,i)=>{ ws.getColumn(i+1).width = w; });
 
   const KM = SPON ? (k => k===4 ? 3 : k) : (k => k > 3 ? k-1 : k);     // kolom SIKLUS dihapus; mode Stock Point menyisipkan kolom STOK POINT di D
@@ -1717,15 +1757,18 @@ function bangunWorkbookSS(ExcelJS, c){
         isi(r,11,t.itHAvg,AVG,true); isi(r,12,t.itMAvg,AVG,true); });
   }
 
-  /* ===== TABEL 2: SALES (+ vs Target YTD, VS AOP) ===== */
+  /* ===== TABEL 2: SALES (+ Target Last Year, Target YTD, vs Target YTD, VS AOP) ===== */
   const j2 = c._t1+1, d2 = j2+3;
-  { const P = PAL.t2, L = 12;
+  { const P = PAL.t2, L = 16;
     judul(j2, 'LAPORAN SALES SS '+c.ss+(c.judulTambah||''), 2, P);
     hariTgl(j2+1);
-    header(j2+2, ['SS','NAMA SLM','SIKLUS','KODE','Target 2026','Sales hi','MTD','%','vs Target YTD','%','VS AOP','%'], P);
+    header(j2+2, ['SS','NAMA SLM','SIKLUS','KODE','Target 2026','Sales hi','MTD','%','MTD Year','Target Last Year','%','Target YTD','vs Target YTD','%','VS AOP','%'], P);
     const vals = (r,x,b)=>{ const t = turunanSS(x);
       isi(r,5,x.tM ? rb(x.tM) : null,NUM,b); isi(r,6,rb(x.sHi),NUM,b); isi(r,7,rb(x.sMTD),NUM,b); isi(r,8,t.mtdP,PCT,b);
-      isi(r,9,rb(t.vsYtd),NUM,b); isi(r,10,t.vsYtdP,PCT,b); isi(r,11,rb(t.vsAop),NUM,b); isi(r,12,t.vsAopP,PCT,b); };
+      isi(r,9,rb(x.mtdYear||0),NUM,b);                    // MTD Year = akumulasi MTD tiap siklus tahun berjalan
+      isi(r,10,x.ly ? rb(x.ly) : null,NUM,b); isi(r,11,t.lyP,PCT,b);
+      isi(r,12,x.tytd > 0 ? rb(x.tytd) : null,NUM,b);     // Target YTD = LY siklus 1 s/d siklus aktif (atau isian manual)
+      isi(r,13,rb(t.vsYtd),NUM,b); isi(r,14,t.vsYtdP,PCT,b); isi(r,15,rb(t.vsAop),NUM,b); isi(r,16,t.vsAopP,PCT,b); };
     c._t2 = tabel(d2, P, L, 5, (r,x)=>vals(r,x,false), (r,T)=>vals(r,T,true));
   }
 
@@ -1910,9 +1953,9 @@ async function ambilTargetMap(sik){
   const targetMap = {};
   try{
     const dt = await (await fetch(GAS_URL+'?action=get_all_targets&siklus='+encodeURIComponent(sik))).json();
-    (dt.targets||[]).forEach(t => { targetMap[String(t.kode).trim().toUpperCase()] = {tytd:parseN(t.ytd_bulan_target)||0, aop:parseN(t.target_aop)||0}; });
+    (dt.targets||[]).forEach(t => { targetMap[String(t.kode).trim().toUpperCase()] = {tM:targetRp(t.sales_tgt_month)||0, tytd:parseN(t.ytd_bulan_target)||0, aop:parseN(t.target_aop)||0}; });
   }catch(e){}
-  return targetMap;
+  return tambahLastYear(targetMap, sik, 'laporan');     // Excel Rekap: Last Year + Target YTD kumulatif (MTD dari laporan salesman)
 }
 function unduhWorkbook(buf, namaFile){
   const blob = new Blob([buf], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
@@ -2273,6 +2316,7 @@ function initTargetTab(){
   document.getElementById('targetSiklusLabel').textContent = siklusAktif || '—';
   buildTgtKodeGrid();
   loadTargets();
+  lySiapkanDrop(); lyMuatTersimpan();
   // listen input untuk preview Target Day
   ['tgt_sales_month','tgt_hari'].forEach(id=>{
     const el = document.getElementById(id);
@@ -2376,14 +2420,17 @@ async function loadTargets(){
   try{
     const r = await fetch(`${GAS_URL}?action=get_all_targets&siklus=${encodeURIComponent(siklusAktif)}`);
     const d = await r.json();
-    renderTargetList(d.targets || d.list || []);
+    let lyD = null; try{ lyD = await ambilLastYear(siklusAktif, 'impor'); }catch(e){}
+    renderTargetList(d.targets || d.list || [], lyD);
   }catch(e){
     container.innerHTML='<div class="empty-st"><div class="ico">⚠️</div><p>Gagal memuat</p></div>';
   }
 }
 
-function renderTargetList(targets){
+function renderTargetList(targets, lyD){
   savedTargets = targets;
+  // Last Year siklus ini (dari tabel Last Year yang diupload)
+  const lySiklusIni = k => { const n = lyD && lyD.nomor, x = lyD && (lyD.ly||{})[k]; const v = n && x ? x.v[n-1] : null; return v===null||v===undefined ? null : Number(v); };
   const c = document.getElementById('targetList');
   if(!targets || !targets.length){
     c.innerHTML='<div class="empty-st"><div class="ico">🎯</div><p>Belum ada target untuk siklus ini.<br>Pilih salesman dan isi target di atas.</p></div>';
@@ -2399,7 +2446,7 @@ function renderTargetList(targets){
   table.innerHTML = `<div style="display:grid;grid-template-columns:52px 1fr 40px;
     padding:9px 14px;background:var(--card2);border-bottom:1px solid var(--border)">
     <span style="font-size:10px;font-weight:700;color:var(--muted2);text-transform:uppercase">Kode</span>
-    <span style="font-size:10px;font-weight:700;color:var(--muted2);text-transform:uppercase">Target Bulan · YTD Bulan Ini · AOP</span>
+    <span style="font-size:10px;font-weight:700;color:var(--muted2);text-transform:uppercase">Target Bulan · Last Year Siklus Ini · AOP</span>
     <span style="font-size:10px;font-weight:700;color:var(--muted2);text-transform:uppercase;text-align:center">Hari</span>
   </div>`;
 
@@ -2418,7 +2465,7 @@ function renderTargetList(targets){
         <span style="font-size:12px;font-weight:800;color:var(--green)">${k}</span>
         <div>
           <div style="font-size:11px;font-weight:700;color:var(--text)">Rp ${fmtAngka(t.sales_tgt_month||0)}</div>
-          <div style="font-size:10px;color:var(--accent);font-weight:600">YTD bulan ini: Rp ${fmtAngka(t.ytd_bulan_target||0)}</div>
+          <div style="font-size:10px;color:var(--accent);font-weight:600">Last Year siklus ini: ${lySiklusIni(k)!==null ? 'Rp '+fmtAngka(lySiklusIni(k)) : '— (belum diupload)'}</div>
           <div style="font-size:10px;color:var(--orange);font-weight:600">AOP: Rp ${fmtAngka(t.target_aop||0)}</div>
           <div style="font-size:9px;color:var(--muted2)">EC:${t.ec_target||26} | Item:${t.item_target||8}</div>
         </div>
@@ -2433,6 +2480,242 @@ function renderTargetList(targets){
 
   c.innerHTML = '';
   c.appendChild(table);
+}
+
+// ══════════════════════════════════════
+// TARGET LAST YEAR (upload tabel 12 siklus)
+// ══════════════════════════════════════
+let lyBaru = null;            // hasil baca file, belum disimpan
+const LY_CACHE = {};          // siklus -> jawaban get_last_year
+
+function lyAngka(v){
+  if(v===null || v===undefined || v==='') return null;
+  if(typeof v === 'number') return isNaN(v) ? null : v;
+  const t = String(v).trim(); if(!t || t==='-') return null;
+  const neg = /^-|^\(.*\)$/.test(t), d = t.replace(/[^0-9]/g,'');
+  if(!d) return null;
+  const n = Number(d); return neg ? -n : n;
+}
+// sama seperti target lain: angka < 1 juta dianggap ribuan
+function lyRp(v){ const n = lyAngka(v); return n===null ? null : (n>0 && n<1000000 ? n*1000 : n); }
+
+async function lyMuatLib(){
+  if(window.XLSX) return;
+  await new Promise((ok,gagal)=>{ const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+    s.onload = ok; s.onerror = ()=>gagal(new Error('Komponen pembaca Excel gagal dimuat (cek internet)')); document.head.appendChild(s); });
+}
+
+// Baca tabel: cari baris judul yang punya kolom Kode dan kolom "Siklus N"
+function lyBacaTabel(aoa){
+  let hr = -1, cKode = -1, cNama = -1, cSp = -1, cSik = {}, label = '', tahun = '';
+  for(let i=0;i<aoa.length && hr<0;i++){
+    const r = aoa[i]||[], sk = {}, th = {}; let kd = -1, nm = -1, sp = -1;
+    r.forEach((c,j)=>{ const t = String(c==null?'':c).toLowerCase().replace(/\s+/g,' ').trim();
+      const m = t.match(/^siklus\s*(\d{1,2})\b(?:\s*(\d{4}))?/); if(m && +m[1]>=1 && +m[1]<=12 && sk[+m[1]]===undefined){ sk[+m[1]] = j; if(m[2]) th[m[2]] = (th[m[2]]||0)+1; }
+      if(kd<0 && /^kode/.test(t)) kd = j;
+      if(nm<0 && /nama/.test(t)) nm = j;
+      if(sp<0 && /stok|stock/.test(t)) sp = j; });
+    if(kd>=0 && Object.keys(sk).length){ hr = i; cKode = kd; cNama = nm; cSp = sp; cSik = sk; tahun = Object.keys(th).sort((a,b)=>th[b]-th[a])[0]||''; }
+  }
+  if(hr<0) throw new Error('Tabel tidak dikenali: perlu kolom "Kode" dan kolom "Siklus 1" … "Siklus 12"');
+  for(let i=0;i<hr;i++){ const t = (aoa[i]||[]).map(c=>String(c==null?'':c).trim()).filter(Boolean).join(' '); if(t){ label = t; } }
+  const rows = [];
+  for(let i=hr+1;i<aoa.length;i++){
+    const r = aoa[i]||[], kode = String(r[cKode]==null?'':r[cKode]).trim().toUpperCase();
+    const nama = cNama>=0 ? String(r[cNama]==null?'':r[cNama]).trim() : '';
+    if(/^total/i.test(nama) || /^total/i.test(kode)) break;
+    if(!kode) continue;
+    const v = []; for(let n=1;n<=12;n++) v.push(cSik[n]===undefined ? null : lyRp(r[cSik[n]]));
+    rows.push({kode, nama, sp: cSp>=0 ? String(r[cSp]==null?'':r[cSp]).trim() : '', v});
+  }
+  if(!rows.length) throw new Error('Tidak ada baris salesman (kolom Kode kosong)');
+  return {rows, label, tahun, kolom:Object.keys(cSik).length};
+}
+
+function lySiapkanDrop(){
+  [['lyDrop', f => lyPilihFile(f)], ['mtdDrop', f => mtdPilihFile(f)]].forEach(([id, fn])=>{
+    const dz = document.getElementById(id);
+    if(!dz || dz._siap) return; dz._siap = true;
+    ['dragenter','dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.style.borderColor = 'var(--accent)'; dz.style.background = 'rgba(59,130,246,.08)'; }));
+    ['dragleave','drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.style.borderColor = ''; dz.style.background = ''; }));
+    dz.addEventListener('drop', e => { if(e.dataTransfer && e.dataTransfer.files.length) fn(e.dataTransfer.files); });
+  });
+}
+async function bacaFileTabel12(f){
+  await lyMuatLib();
+  const wb = XLSX.read(await f.arrayBuffer(), {type:'array'});
+  let galat = null;
+  for(const n of wb.SheetNames){
+    try{ const h = lyBacaTabel(XLSX.utils.sheet_to_json(wb.Sheets[n], {header:1, defval:'', raw:true})); h.file = f.name; return h; }catch(e){ galat = e; }
+  }
+  throw galat || new Error('Tabel tidak ditemukan');
+}
+
+async function lyPilihFile(files){
+  const f = (files||[])[0]; if(!f) return;
+  const st = document.getElementById('lyStatus'), pv = document.getElementById('lyPreview'), bt = document.getElementById('lySimpanBtn');
+  st.style.display = 'block'; st.style.color = 'var(--muted)'; st.textContent = 'Membaca '+f.name+'...'; pv.innerHTML = ''; bt.style.display = 'none'; lyBaru = null;
+  try{
+    const hasil = await bacaFileTabel12(f); lyBaru = hasil;
+    const kosong = hasil.rows.every(x => x.v.every(v => v===null));
+    st.textContent = '✓ '+hasil.rows.length+' salesman terbaca'+(hasil.label ? ' · '+hasil.label : '')+(kosong ? ' — ⚠ semua nilai siklus masih kosong' : '');
+    st.style.color = kosong ? 'var(--orange)' : 'var(--green)';
+    pv.innerHTML = lyTabelHtml(hasil.rows, null);
+    bt.style.display = 'block';
+  }catch(e){ st.style.color = 'var(--red)'; st.textContent = '❌ '+e.message; }
+}
+
+// tabel ringkas: Kode | Siklus yang terisi | LY siklus aktif | Target YTD (kumulatif)
+function lyTabelHtml(rows, info){
+  const n = (info && info.nomor) || (lyNomor(siklusAktif));
+  const th = 'padding:6px 8px;font-size:10px;font-weight:700;color:var(--muted2);text-transform:uppercase;text-align:right';
+  const td = 'padding:6px 8px;font-size:11px;text-align:right;border-top:1px dashed var(--border)';
+  let h = '<div style="overflow-x:auto;margin-top:10px;border:1px solid var(--border);border-radius:10px"><table style="width:100%;border-collapse:collapse">'+
+    '<tr style="background:var(--card2)"><th style="'+th+';text-align:left">Kode</th><th style="'+th+'">Terisi</th>'+
+    '<th style="'+th+'">LY '+(n ? 'Siklus '+n : '(siklus ?)')+'</th><th style="'+th+'">Target YTD'+(n ? ' S1–S'+n : '')+'</th>'+
+    (info ? '<th style="'+th+'">MTD Impor S1–S'+(n ? n-1 : '?')+'</th>' : '')+'</tr>';
+  rows.forEach(x=>{
+    const isi = x.v.filter(v => v!==null).length;
+    const lyN = n ? x.v[n-1] : null, cum = n ? x.v.slice(0,n).reduce((a,v)=>a+(Number(v)||0),0) : null;
+    h += '<tr><td style="'+td+';text-align:left;font-weight:800;color:var(--green)">'+escAttr(x.kode)+(x.nama ? '<div style="font-size:9px;color:var(--muted2);font-weight:600">'+escAttr(x.nama)+'</div>' : '')+'</td>'+
+      '<td style="'+td+'">'+isi+'/12</td><td style="'+td+'">'+(lyN===null||lyN===undefined ? '—' : 'Rp '+fmtAngka(lyN))+'</td>'+
+      '<td style="'+td+'">'+(cum ? 'Rp '+fmtAngka(cum) : '—')+'</td>'+
+      (info ? '<td style="'+td+'">'+(n>1 ? 'Rp '+fmtAngka(Number((info.mtd_sebelum||{})[x.kode])||0) : '—')+'</td>' : '')+'</tr>';
+  });
+  return h+'</table></div>';
+}
+function lyNomor(nama){ const m = String(nama||'').toLowerCase().match(/siklus\s*(\d{1,2})/); const n = m ? +m[1] : 0; return n>=1 && n<=12 ? n : null; }
+
+async function lySimpan(){
+  if(!lyBaru){ showToast('Pilih file Last Year dulu', true); return; }
+  const bt = document.getElementById('lySimpanBtn'); bt.disabled = true; bt.textContent = 'Menyimpan...';
+  try{
+    const r = await fetch(GAS_URL,{method:'POST',body:JSON.stringify({action:'set_last_year', password:pw, rows:lyBaru.rows, label:lyBaru.label||'', file:lyBaru.file||'', tahun:lyBaru.tahun||''})});
+    const d = await r.json();
+    if(!d.ok){ showToast('❌ '+(d.msg||'Gagal simpan'), true); return; }
+    showToast('✓ '+(d.msg||'Target Last Year disimpan'));
+    lyBaru = null; Object.keys(LY_CACHE).forEach(k => delete LY_CACHE[k]); loadTargets();
+    document.getElementById('lyPreview').innerHTML = ''; document.getElementById('lyStatus').style.display = 'none'; bt.style.display = 'none';
+    lyMuatTersimpan();
+  }catch(e){ showToast('Koneksi gagal: '+e.message, true); }
+  finally{ bt.disabled = false; bt.textContent = '💾 Simpan Target Last Year'; }
+}
+
+// ── MTD siklus sebelumnya (tabel manual) ──
+let mtdBaru = null;
+async function mtdPilihFile(files){
+  const f = (files||[])[0]; if(!f) return;
+  const st = document.getElementById('mtdStatus'), pv = document.getElementById('mtdPreview'), bt = document.getElementById('mtdSimpanBtn');
+  st.style.display = 'block'; st.style.color = 'var(--muted)'; st.textContent = 'Membaca '+f.name+'...'; pv.innerHTML = ''; bt.style.display = 'none'; mtdBaru = null;
+  try{
+    const h = await bacaFileTabel12(f); mtdBaru = h;
+    const terisi = h.rows.reduce((a,x)=>a+x.v.filter(v=>v!==null).length,0);
+    st.textContent = '✓ '+h.rows.length+' salesman terbaca'+(h.label ? ' · '+h.label : '')+(h.tahun ? ' · tahun '+h.tahun : '')+' · '+terisi+' sel MTD terisi'+(terisi ? '' : ' — ⚠ semua masih kosong');
+    st.style.color = terisi ? 'var(--green)' : 'var(--orange)';
+    pv.innerHTML = mtdTabelHtml(h.rows);
+    bt.style.display = 'block';
+  }catch(e){ st.style.color = 'var(--red)'; st.textContent = '❌ '+e.message; }
+}
+function mtdTabelHtml(rows){
+  const n = lyNomor(siklusAktif), sampai = n ? n-1 : 12;
+  const th = 'padding:6px 8px;font-size:10px;font-weight:700;color:var(--muted2);text-transform:uppercase;text-align:right';
+  const td = 'padding:6px 8px;font-size:11px;text-align:right;border-top:1px dashed var(--border)';
+  let h = '<div style="overflow-x:auto;margin-top:10px;border:1px solid var(--border);border-radius:10px"><table style="width:100%;border-collapse:collapse">'+
+    '<tr style="background:var(--card2)"><th style="'+th+';text-align:left">Kode</th><th style="'+th+'">Siklus terisi</th><th style="'+th+'">Total MTD S1–S'+sampai+'</th></tr>';
+  rows.forEach(x=>{
+    const isi = []; x.v.forEach((v,i)=>{ if(v!==null && v!==undefined) isi.push(i+1); });
+    const tot = x.v.slice(0,sampai).reduce((a,v)=>a+(Number(v)||0),0);
+    h += '<tr><td style="'+td+';text-align:left;font-weight:800;color:var(--green)">'+escAttr(x.kode)+(x.nama ? '<div style="font-size:9px;color:var(--muted2);font-weight:600">'+escAttr(x.nama)+'</div>' : '')+'</td>'+
+      '<td style="'+td+'">'+(isi.length ? isi.join(', ') : '—')+'</td><td style="'+td+'">'+(tot ? 'Rp '+fmtAngka(tot) : '—')+'</td></tr>';
+  });
+  return h+'</table></div>';
+}
+async function mtdSimpan(){
+  if(!mtdBaru){ showToast('Pilih file MTD dulu', true); return; }
+  const bt = document.getElementById('mtdSimpanBtn'); bt.disabled = true; bt.textContent = 'Menyimpan...';
+  try{
+    const r = await fetch(GAS_URL,{method:'POST',body:JSON.stringify({action:'set_mtd_manual', password:pw, rows:mtdBaru.rows, label:mtdBaru.label||'', file:mtdBaru.file||'', tahun:mtdBaru.tahun||''})});
+    const d = await r.json();
+    if(!d.ok){ showToast('❌ '+(d.msg||'Gagal simpan'), true); return; }
+    showToast('✓ '+(d.msg||'MTD disimpan'));
+    mtdBaru = null; Object.keys(LY_CACHE).forEach(k => delete LY_CACHE[k]);
+    document.getElementById('mtdPreview').innerHTML = ''; document.getElementById('mtdStatus').style.display = 'none'; bt.style.display = 'none';
+    lyMuatTersimpan();
+  }catch(e){ showToast('Koneksi gagal: '+e.message, true); }
+  finally{ bt.disabled = false; bt.textContent = '💾 Simpan MTD Siklus Sebelumnya'; }
+}
+function mtdTampilTersimpan(d){
+  const box = document.getElementById('mtdTersimpan'); if(!box) return;
+  const m = d.mtd_manual || {};
+  if(!m.jumlah){ box.innerHTML = '<div style="font-size:12px;color:var(--muted2)">Belum ada tabel MTD tersimpan (memakai laporan salesman / data impor saja).</div>'; return; }
+  const rows = Object.keys(m.data||{}).map(k => Object.assign({kode:k}, m.data[k]));
+  box.innerHTML = '<button onclick="mtdHapus()" style="float:right;background:rgba(239,68,68,.1);color:var(--red);border:1px solid rgba(239,68,68,.35);border-radius:8px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit">🗑 Hapus</button>'+'<div style="font-size:12px;font-weight:700;color:var(--text)">✅ Tersimpan: '+m.jumlah+' salesman'+(m.label ? ' · '+escAttr(m.label) : '')+(m.tahun ? ' · tahun '+escAttr(m.tahun) : '')+'</div>'+
+    '<div style="font-size:10px;color:var(--muted2);margin-top:2px">'+(m.file ? escAttr(m.file)+' · ' : '')+(m.waktu ? 'diupload '+escAttr(m.waktu) : '')+'</div>'+
+    (m.berlaku === false ? '<div style="font-size:11px;color:var(--orange);margin-top:6px">⚠ Tabel ini untuk tahun '+escAttr(m.tahun)+', siklus aktif tahun '+escAttr(d.tahun)+' — tidak dipakai. Upload tabel MTD tahun berjalan.</div>' : '')+
+    mtdTabelHtml(rows);
+}
+async function hapusTabel12(aksi, judul){
+  if(!confirm('Hapus tabel '+judul+' yang tersimpan?\n\nData laporan salesman tidak ikut terhapus.')) return;
+  try{
+    const r = await fetch(GAS_URL,{method:'POST',body:JSON.stringify({action:aksi, password:pw})});
+    const d = await r.json();
+    if(!d.ok){ showToast('❌ '+(d.msg||'Gagal hapus'), true); return; }
+    showToast('🗑 '+(d.msg||'Dihapus'));
+    Object.keys(LY_CACHE).forEach(k => delete LY_CACHE[k]); loadTargets();
+    lyMuatTersimpan();
+  }catch(e){ showToast('Koneksi gagal: '+e.message, true); }
+}
+function lyHapus(){ return hapusTabel12('hapus_last_year', 'Target Last Year'); }
+function mtdHapus(){ return hapusTabel12('hapus_mtd_manual', 'MTD Siklus Sebelumnya'); }
+// sumber 'impor' = Sales MTD siklus sebelumnya: tabel MTD manual, jika kosong -> data drag & drop (tab Impor)
+async function ambilLastYear(sik, sumber){
+  const nm = String(sik||'').trim(), kunci = nm+'|'+(sumber||'');
+  if(LY_CACHE[kunci]) return LY_CACHE[kunci];
+  const r = await fetch(GAS_URL,{method:'POST',body:JSON.stringify({action:'get_last_year', password:pw, siklus:nm, sumber:sumber||''})});
+  const d = await r.json();
+  if(!d.ok) throw new Error(d.msg||'Gagal membaca Target Last Year');
+  LY_CACHE[kunci] = d; return d;
+}
+
+async function lyMuatTersimpan(){
+  const box = document.getElementById('lyTersimpan'); if(!box) return;
+  box.innerHTML = '<span class="spin-sm"></span><span style="color:var(--muted2);font-size:12px"> Memuat Target Last Year...</span>';
+  try{
+    const d = await ambilLastYear(siklusAktif, 'impor');
+    mtdTampilTersimpan(d);
+    const kodes = Object.keys(d.ly||{});
+    if(!kodes.length){ box.innerHTML = '<div style="font-size:12px;color:var(--muted2)">Belum ada tabel Last Year tersimpan.</div>'; return; }
+    const rows = kodes.map(k => Object.assign({kode:k}, d.ly[k]));
+    const peringatan = d.nomor ? '' : '<div style="font-size:11px;color:var(--orange);margin-top:6px">⚠ Nama siklus aktif ("'+escAttr(d.siklus)+'") tidak mengandung nomor siklus, jadi Last Year belum bisa dipasangkan. Beri nama seperti "Siklus 1 2027".</div>';
+    let kurang = '';
+    if(d.nomor > 1){
+      const hilang = []; for(let k=1;k<d.nomor;k++) if(!(d.siklus_sebelum||{})[k]) hilang.push(k);
+      if(hilang.length) kurang = '<div style="font-size:11px;color:var(--orange);margin-top:6px">⚠ Belum ada MTD (tabel MTD manual / data impor) di siklus '+hilang.join(', ')+' '+(d.tahun||'')+' — dihitung 0 untuk Target YTD Excel Impor (Excel Rekap memakai laporan salesman bila ada).</div>';
+    }
+    box.innerHTML = '<button onclick="lyHapus()" style="float:right;background:rgba(239,68,68,.1);color:var(--red);border:1px solid rgba(239,68,68,.35);border-radius:8px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit">🗑 Hapus</button>'+'<div style="font-size:12px;font-weight:700;color:var(--text)">✅ Tersimpan: '+kodes.length+' salesman'+(d.label ? ' · '+escAttr(d.label) : '')+'</div>'+
+      '<div style="font-size:10px;color:var(--muted2);margin-top:2px">'+(d.file ? escAttr(d.file)+' · ' : '')+(d.waktu ? 'diupload '+escAttr(d.waktu) : '')+' · siklus aktif: '+escAttr(d.siklus||'-')+'</div>'+
+      '<div style="font-size:10px;color:var(--muted2);margin-top:4px">Excel Rekap & Excel Impor: kolom Target Last Year (siklus yang sama) + Target YTD kumulatif (siklus 1 s/d siklus aktif). MTD siklus sebelumnya dari tabel MTD di bawah; jika kosong, Rekap memakai laporan salesman dan Impor memakai data impor.</div>'+
+      peringatan + kurang + lyTabelHtml(rows, d);
+  }catch(e){ box.innerHTML = '<div style="font-size:12px;color:var(--red)">Gagal memuat Target Last Year: '+escAttr(e.message)+'</div>'; }
+}
+
+// Tambahkan Last Year ke targetMap: ly (siklus yang sama), lyCum (siklus 1..n), mtdPrev (Sales MTD siklus 1..n-1)
+// Tambah Last Year ke targetMap: ly (siklus yang sama), lyCum (LY siklus 1..n) & mtdPrev (Sales MTD siklus 1..n-1).
+// sumber 'laporan' = Excel Rekap, 'impor' = Excel Impor. MTD siklus sebelumnya: tabel MTD manual, jika kosong dari laporan/impor.
+async function tambahLastYear(targetMap, sik, sumber){
+  const kumulatif = sumber === 'laporan' || sumber === 'impor' || sumber === true;
+  try{
+    const d = await ambilLastYear(sik, sumber === 'impor' || sumber === true ? 'impor' : 'laporan'), n = d.nomor;
+    if(!n) return targetMap;
+    const semua = {}; Object.keys(d.ly||{}).forEach(k=>{ semua[k]=1; }); if(kumulatif) Object.keys(d.mtd_sebelum||{}).forEach(k=>{ semua[k]=1; });
+    Object.keys(semua).forEach(k=>{
+      if(!(d.ly||{})[k]){ targetMap[k] = Object.assign(targetMap[k]||{tytd:0, aop:0}, {mtdPrev:Number((d.mtd_sebelum||{})[k])||0}); return; }   // tanpa baris Last Year: MTD Year saja
+      const v = d.ly[k].v||[], lyN = Number(v[n-1])||0, cum = v.slice(0,n).reduce((a,x)=>a+(Number(x)||0),0);
+      const tambah = kumulatif ? {ly:lyN, lyCum:cum, mtdPrev:Number((d.mtd_sebelum||{})[k])||0} : {ly:lyN};
+      targetMap[k] = Object.assign(targetMap[k]||{tytd:0, aop:0}, tambah);
+    });
+  }catch(e){}
+  return targetMap;
 }
 
 // ══════════════════════════════════════
@@ -3227,6 +3510,7 @@ async function genExcelImpor(){
     const tMonth = {}, targetMap = {};      // target dari menu Target dashboard (bukan dari laporan salesman)
     try{ const dt = await (await fetch(GAS_URL+'?action=get_all_targets&siklus='+encodeURIComponent(sik))).json();
       (dt.targets||[]).forEach(t => { const k = String(t.kode).trim().toUpperCase(); tMonth[k] = targetRp(t.sales_tgt_month); targetMap[k] = {tytd:parseN(t.ytd_bulan_target)||0, aop:parseN(t.target_aop)||0}; }); }catch(e){}
+    await tambahLastYear(targetMap, sik, 'impor');     // Excel Impor: Last Year + Target YTD kumulatif (MTD dari data impor)
 
     // POD: posisi terakhir (tanggal impor terakhir dalam rentang) per salesman
     const podPer = {}, podMap = {};
@@ -3253,8 +3537,19 @@ async function genExcelImpor(){
       b17:p.b[0], b830:p.b[1], b3160:p.b[2], b6190:p.b[3], b91360:p.b[4], b360:p.b[5], jumlah:String(p.total)})); });
     const {rows, tot, pods} = susunDataExcelSS(map, daftar, targetMap, podExtra);
     await muatExcelJS();
-    const wb = bangunWorkbookSS(window.ExcelJS, {rows, tot, pods, nama:namaMap, ss:String(SS_NAMA).toUpperCase(), siklus:sik, tglS:teksTanggalExcel(dari,sampai),
-      sumber:'file impor supervisor', sheetName:'Laporan Impor SS'});
+    // sama dengan Excel tab Rekap: WEEK + pengelompokan per Stock Point (kolom STOK POINT, TOTAL per Stock Point, TOTAL SS)
+    const dasar = {nama:namaMap, ss:String(SS_NAMA).toUpperCase(), siklus:sik, tglS:teksTanggalExcel(dari,sampai), week:weekUntuk(sampai, sik),
+      spDari: k => spDari(k) || 'TANPA STOCK POINT', sumber:'file impor supervisor', sheetName:'Laporan Impor SS'};
+    const namaGrup = daftar.length > 1 ? daftarStockPoint(daftar) : [];
+    let wb;
+    if(namaGrup.length){
+      const grup = namaGrup.map(g => { const anggota = rows.filter(x => spKunci(x.kode) === g); return {nama:g, rows:anggota, tot:gabungBarisSS(anggota,g)}; });
+      const urutG = {}; namaGrup.forEach((g,i)=>{ urutG[g]=i; });
+      const podsUrut = pods.map((p,i)=>({p,i})).sort((a,b)=> (urutG[spKunci(a.p.kode)]-urutG[spKunci(b.p.kode)]) || (a.i-b.i)).map(o=>o.p);
+      wb = bangunWorkbookSS(window.ExcelJS, Object.assign({}, dasar, {rows, tot, pods:podsUrut, grup}));
+    } else {
+      wb = bangunWorkbookSS(window.ExcelJS, Object.assign({}, dasar, {rows, tot, pods}));
+    }
     const buf = await wb.xlsx.writeBuffer();
     const blob = new Blob([buf], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
