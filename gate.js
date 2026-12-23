@@ -1,8 +1,8 @@
 /* TOKO DEMO — demo terbuka tanpa password. Ubah 4 baris di bawah ini sesuai kebutuhan. */
 var TOKO = {
   QRIS_GAMBAR : 'qris.png',                         // timpa file qris.png dengan gambar QRIS Anda
-  HARGA       : 'Rp 119.000',                                 // contoh: 'Rp 350.000' (kosong = harga tidak ditampilkan)
-  WA_NOMOR    : '6282236931867',                                 // nomor WhatsApp Anda, format 628xxxxxxxxxx (WAJIB diisi)
+  HARGA       : '',                                 // contoh: 'Rp 350.000' (kosong = harga tidak ditampilkan)
+  WA_NOMOR    : '',                                 // nomor WhatsApp Anda, format 628xxxxxxxxxx (WAJIB diisi)
   NAMA_PRODUK : 'Aplikasi Laporan Harian Sales'
 };
 var SAWER = TOKO;   // nama lama, dipakai halaman lain
@@ -56,6 +56,7 @@ var SAWER = TOKO;   // nama lama, dipakai halaman lain
       '<li>Simpan <b>screenshot bukti bayar</b>.</li>'+
       '<li>Ketuk tombol hijau di bawah, kirim bukti bayar di WhatsApp.</li>'+
       '<li id="beliLanjut"></li></ol>'+
+      '<div class="kecil" style="color:#475569">Tulis <b>Gmail</b> yang akan dipakai di pesan WhatsApp: link template hanya bisa dibuka dengan Gmail tersebut.</div>'+
       '<a class="wa" id="beliWa" target="_blank" rel="noopener">💬 Sudah Bayar — Kirim Bukti via WhatsApp</a>'+
       (TOKO.WA_NOMOR?'':'<div class="kecil" style="color:#dc2626">Nomor WhatsApp penjual belum diatur (isi WA_NOMOR di gate.js).</div>')+
       '<div class="kecil">Pembayaran dicek manual oleh penjual setelah bukti diterima.</div></div>';
