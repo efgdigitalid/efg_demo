@@ -1,8 +1,8 @@
 /* TOKO DEMO — demo terbuka tanpa password. Ubah 4 baris di bawah ini sesuai kebutuhan. */
 var TOKO = {
   QRIS_GAMBAR : 'qris.png',                         // timpa file qris.png dengan gambar QRIS Anda
-  HARGA       : '',                                 // contoh: 'Rp 350.000' (kosong = harga tidak ditampilkan)
-  WA_NOMOR    : '',                                 // nomor WhatsApp Anda, format 628xxxxxxxxxx (WAJIB diisi)
+  HARGA       : 'Rp 119.000',                                 // contoh: 'Rp 350.000' (kosong = harga tidak ditampilkan)
+  WA_NOMOR    : '6282236931867',                                 // nomor WhatsApp Anda, format 628xxxxxxxxxx (WAJIB diisi)
   NAMA_PRODUK : 'Aplikasi Laporan Harian Sales'
 };
 var SAWER = TOKO;   // nama lama, dipakai halaman lain
