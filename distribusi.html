@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Laporan Distribusi/Redistribusi/Produk Drive</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 :root{
@@ -279,6 +280,22 @@ tr:hover td{background:rgba(255,255,255,.02)}
               <div class="statBox" style="border-color:rgba(240,136,62,.35)"><div class="statLabel" style="color:var(--orange)">Hari Ini (crt-pcs)</div><div class="statVal orange" id="sdHiCrt">(0-0)</div></div>
               <div class="statBox" style="border-color:rgba(240,136,62,.35)"><div class="statLabel" style="color:var(--orange)">MTD (crt-pcs)</div><div class="statVal orange" id="sdMtdCrt">(0-0)</div></div>
             </div>
+            <!-- Input SISA STOK -->
+            <div class="fGroup">
+              <label style="color:var(--red)">📦 Sisa Stok Produk (di Gudang) *wajib diisi</label>
+              <div style="display:flex;gap:10px;align-items:stretch">
+                <input type="number" id="inStok"
+                  style="font-size:18px;padding:12px 16px;border:2px solid rgba(248,81,73,.55);background:var(--surface2);color:var(--red);border-radius:8px;flex:1;min-width:0"
+                  min="0" step="0.1" placeholder="0" oninput="recalc()" autocomplete="off" inputmode="decimal">
+                <select id="inStokKosong" onchange="onStokKosongChange()"
+                  style="font-size:14px;padding:12px 10px;border:2px solid rgba(248,81,73,.55);background:var(--surface2);color:var(--red);border-radius:8px;width:120px">
+                  <option value="">Jumlah</option>
+                  <option value="KOSONG">KOSONG</option>
+                </select>
+              </div>
+              <small style="color:var(--red)">Isi sisa stok produk di gudang saat ini, atau pilih "KOSONG" jika stok habis</small>
+            </div>
+
             <div class="statBox" style="margin-bottom:16px">
               <div class="statLabel">Pencapaian</div>
               <div class="statVal orange" id="sdPct">0%</div>
@@ -412,6 +429,27 @@ tr:hover td{background:rgba(255,255,255,.02)}
               Generate Ringkasan (Copy &amp; Kirim WA)
             </button>
           </div>
+        </div>
+
+        <div class="card">
+          <div class="cardTitle">📥 Export Excel</div>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:16px">
+            Export laporan ke file Excel (.xlsx) — per tanggal tunggal atau rentang tanggal, berisi detail per salesman dan total rekap.
+          </p>
+          <div class="grid2" style="margin-bottom:16px">
+            <div class="fGroup">
+              <label>Tanggal Awal</label>
+              <input type="date" id="exDateStart">
+            </div>
+            <div class="fGroup">
+              <label>Tanggal Akhir</label>
+              <input type="date" id="exDateEnd">
+              <small>Isi sama dengan Tanggal Awal untuk export 1 hari saja</small>
+            </div>
+          </div>
+          <button class="btn btn-green btn-full" onclick="exportExcelSuper()">
+            📥 Export Excel (Per Salesman &amp; Total)
+          </button>
         </div>
       </div>
 
@@ -628,8 +666,34 @@ function onItemChange(){
   document.getElementById('inHiRp').value  = ex ? (ex.hiRp||'') : '';
   document.getElementById('inHiCrt').value = ex ? (ex.hiCrt||'') : '';
   document.getElementById('inHiPcs').value = ex ? (ex.hiPcs||'') : '';
+  if(ex && ex.stok==='KOSONG'){
+    document.getElementById('inStokKosong').value='KOSONG';
+    document.getElementById('inStok').value='';
+    document.getElementById('inStok').disabled=true;
+  } else {
+    document.getElementById('inStokKosong').value='';
+    document.getElementById('inStok').disabled=false;
+    document.getElementById('inStok').value = ex ? (ex.stok??'') : '';
+  }
   recalc();
   setTimeout(()=>document.getElementById('inHi').focus(),100);
+}
+
+function onStokKosongChange(){
+  const sel=document.getElementById('inStokKosong').value;
+  const stokInput=document.getElementById('inStok');
+  if(sel==='KOSONG'){
+    stokInput.value='';
+    stokInput.disabled=true;
+  } else {
+    stokInput.disabled=false;
+  }
+}
+
+function fmtStok(v){
+  if(v==='KOSONG') return 'KOSONG';
+  const n=parseFloat(v);
+  return isNaN(n)?'-':n.toLocaleString('id-ID');
 }
 
 function getMyTarget(itemId){return parseFloat(D.targets[ME.code+'_'+itemId])||0;}
@@ -686,16 +750,27 @@ function submitLaporan(){
   const itemId= document.getElementById('inItem').value;
   const hi    = parseFloat(document.getElementById('inHi').value)||0;
   const hiRp  = parseFloat(document.getElementById('inHiRp').value)||0;
+  const stokKosong= document.getElementById('inStokKosong').value;
+  const stokVal   = document.getElementById('inStok').value;
   if(!itemId) return toast('Pilih item dulu','err');
+  let stok;
+  if(stokKosong==='KOSONG'){
+    stok='KOSONG';
+  } else if(stokVal===''||isNaN(parseFloat(stokVal))||parseFloat(stokVal)<0){
+    return toast('Sisa Stok Produk (di Gudang) wajib diisi','err');
+  } else {
+    stok=parseFloat(stokVal);
+  }
   // pcs yang melebihi isi per carton otomatis dikonversi ke carton
   const n = normCP(document.getElementById('inHiCrt').value, document.getElementById('inHiPcs').value, getMyIsi(itemId));
   const idx=D.reports.findIndex(r=>r.code===ME.code&&r.itemId===itemId&&r.date===date);
   if(idx>=0){
     D.reports[idx].hi=hi; D.reports[idx].hiRp=hiRp;
     D.reports[idx].hiCrt=n.crt; D.reports[idx].hiPcs=n.pcs;
+    D.reports[idx].stok=stok;
     D.reports[idx].ts=Date.now();
   } else {
-    D.reports.push({id:uid(),code:ME.code,itemId,date,hi,hiRp,hiCrt:n.crt,hiPcs:n.pcs,ts:Date.now()});
+    D.reports.push({id:uid(),code:ME.code,itemId,date,hi,hiRp,hiCrt:n.crt,hiPcs:n.pcs,stok,ts:Date.now()});
   }
   save();
   document.getElementById('inHiCrt').value=n.crt||'';
@@ -708,6 +783,9 @@ function resetInput(){
   document.getElementById('inHiRp').value='';
   document.getElementById('inHiCrt').value='';
   document.getElementById('inHiPcs').value='';
+  document.getElementById('inStok').value='';
+  document.getElementById('inStok').disabled=false;
+  document.getElementById('inStokKosong').value='';
   recalc();
 }
 
@@ -752,6 +830,7 @@ function genLaporanSales(){
     msg+=`- MTD     : Rp ${fmtRp(mtdRp)}\n`;
     if(pakaiCrt) msg+=`- MTD     : ${fmtCP(mtdCP)}\n`;
     msg+=`- ${pct}%\n`;
+    msg+=`- Sisa Stok (di Gudang) : ${fmtStok(r.stok)}${r.stok==='KOSONG'?'':' tk'}\n`;
     msg+=`${sep2}\n`;
   });
 
@@ -764,7 +843,7 @@ function renderSalesHistory(){
   const reps=D.reports.filter(r=>r.code===ME.code).sort((a,b)=>b.date.localeCompare(a.date));
   const el=document.getElementById('salesHistory');
   if(!reps.length){el.innerHTML='<div class="empty"><div class="emptyIcon">📭</div>Belum ada laporan</div>';return;}
-  let h='<div class="tableWrap"><table><thead><tr><th>Tanggal</th><th>Item</th><th>Target tk</th><th>Hi (tk)</th><th>Hi (Rp)</th><th>Hi (crt-pcs)</th><th>Aksi</th></tr></thead><tbody>';
+  let h='<div class="tableWrap"><table><thead><tr><th>Tanggal</th><th>Item</th><th>Target tk</th><th>Hi (tk)</th><th>Hi (Rp)</th><th>Hi (crt-pcs)</th><th>Sisa Stok (di Gudang)</th><th>Aksi</th></tr></thead><tbody>';
   reps.forEach(r=>{
     const item  =D.items.find(i=>i.id===r.itemId);
     const target=parseFloat(D.targets[r.code+'_'+r.itemId])||0;
@@ -777,6 +856,7 @@ function renderSalesHistory(){
       <td class="tdGreen">${r.hi}</td>
       <td style="color:var(--green)">${hiRp>0?'Rp '+fmtRp(hiRp):'-'}</td>
       <td style="color:var(--orange)">${(r.hiCrt||r.hiPcs)?fmtCP(cp):'-'}</td>
+      <td style="color:var(--red)">${fmtStok(r.stok)}</td>
       <td><button class="btn btn-red" onclick="delReport('${r.id}')">🗑️</button></td>
     </tr>`;
   });
@@ -962,7 +1042,7 @@ function loadReport(){
   if(code) reps=reps.filter(r=>r.code===code);
   const el=document.getElementById('reportTable');
   if(!reps.length){el.innerHTML='<div class="empty"><div class="emptyIcon">📭</div>Tidak ada laporan</div>';return;}
-  let h='<div class="tableWrap"><table><thead><tr><th>Salesman</th><th>Item</th><th>Target tk</th><th>Hi (tk)</th><th>Hi (Rp)</th><th>Hi (crt-pcs)</th><th>Pct</th><th>Waktu</th></tr></thead><tbody>';
+  let h='<div class="tableWrap"><table><thead><tr><th>Salesman</th><th>Item</th><th>Target tk</th><th>Hi (tk)</th><th>Hi (Rp)</th><th>Hi (crt-pcs)</th><th>Sisa Stok (di Gudang)</th><th>Pct</th><th>Waktu</th></tr></thead><tbody>';
   reps.forEach(r=>{
     const item  =D.items.find(i=>i.id===r.itemId);
     const target=parseFloat(D.targets[r.code+'_'+r.itemId])||0;
@@ -977,6 +1057,7 @@ function loadReport(){
       <td class="tdGreen">${r.hi}</td>
       <td style="color:var(--green)">${hiRp>0?'Rp '+fmtRp(hiRp):'-'}</td>
       <td style="color:var(--orange)">${(r.hiCrt||r.hiPcs)?fmtCP(cp):'-'}</td>
+      <td style="color:var(--red)">${fmtStok(r.stok)}</td>
       <td class="tdGreen">${pct}%</td>
       <td style="color:var(--muted)">${time}</td>
     </tr>`;
@@ -1052,12 +1133,197 @@ function genRingkasanSuper(){
     msg+=`- MTD     : Rp ${fmtRp(mtdRp)}\n`;
     if(pakaiCrt)   msg+=`- MTD     : ${fmtCP(mtdCP)}\n`;
     msg+=`- ${pct}%\n`;
+    const latestStok=item.reps.slice().sort((a,b)=>(a.date+a.ts).localeCompare(b.date+b.ts)).pop();
+    msg+=`- Sisa Stok (di Gudang) : ${fmtStok(latestStok?.stok)}${latestStok?.stok==='KOSONG'?'':' tk'}\n`;
     msg+=`${sep2}\n`;
   });
 
   msg+=`Waktu: ${new Date().toLocaleTimeString('id-ID')}`;
 
   showModal('Ringkasan Laporan — '+fmtDate(date), msg);
+}
+
+async function exportExcelSuper(){
+  const ds=document.getElementById('exDateStart').value;
+  const de=document.getElementById('exDateEnd').value||ds;
+  if(!ds) return toast('Isi tanggal awal export dulu','err');
+  if(ds>de) return toast('Tanggal awal tidak boleh melebihi tanggal akhir','err');
+  if(typeof ExcelJS==='undefined') return toast('Gagal memuat library Excel, cek koneksi internet','err');
+
+  const reps=D.reports.filter(r=>r.date>=ds&&r.date<=de);
+  if(!reps.length){toast('Tidak ada laporan pada rentang tanggal ini','err');return;}
+
+  toast('Membuat file Excel...');
+
+  // ── PALET WARNA ELEGAN ──
+  const COL = {
+    headerBg:'FF1B2838',   headerText:'FFFFFFFF',
+    titleBg:'FF0D1B2A',    titleText:'FF58A6FF',
+    subBg:'FF21262D',      subText:'FF8B949E',
+    rowA:'FFFFFFFF',       rowB:'FFF3F6FA',
+    green:'FF0F7B3B',      greenBg:'FFE6F6EC',
+    orange:'FFB85C0A',     orangeBg:'FFFCEEE2',
+    red:'FFB42318',        redBg:'FFFCE9E7',
+    border:'FFD0D7DE'
+  };
+  const thinBorder = { style:'thin', color:{argb:COL.border} };
+  const allBorders  = { top:thinBorder, left:thinBorder, bottom:thinBorder, right:thinBorder };
+
+  function styleHeaderRow(row){
+    row.eachCell(c=>{
+      c.font={bold:true,color:{argb:COL.headerText},size:11};
+      c.fill={type:'pattern',pattern:'solid',fgColor:{argb:COL.headerBg}};
+      c.alignment={vertical:'middle',horizontal:'center',wrapText:true};
+      c.border=allBorders;
+    });
+    row.height=26;
+  }
+  function styleTitleRows(ws, lastCol){
+    ws.mergeCells(1,1,1,lastCol);
+    const t=ws.getCell(1,1);
+    t.value='LAPORAN DISTRIBUSI/REDISTRIBUSI/PRODUK DRIVE';
+    t.font={bold:true,size:14,color:{argb:COL.titleText}};
+    t.fill={type:'pattern',pattern:'solid',fgColor:{argb:COL.titleBg}};
+    t.alignment={vertical:'middle',horizontal:'center'};
+    ws.getRow(1).height=28;
+
+    ws.mergeCells(2,1,2,lastCol);
+    const s=ws.getCell(2,1);
+    const periodeTxt = ds===de ? fmtDateLong(ds) : (fmtDate(ds)+' s/d '+fmtDate(de));
+    s.value='Periode: '+periodeTxt+'   |   Supervisor: '+(D.superUser||'SPV')+'   |   Dicetak: '+new Date().toLocaleString('id-ID');
+    s.font={italic:true,size:10,color:{argb:COL.subText}};
+    s.fill={type:'pattern',pattern:'solid',fgColor:{argb:COL.subBg}};
+    s.alignment={vertical:'middle',horizontal:'center'};
+    ws.getRow(2).height=20;
+  }
+
+  const wb=new ExcelJS.Workbook();
+  wb.creator=D.superUser||'SPV';
+  wb.created=new Date();
+
+  // ── SHEET 1: DETAIL PER SALESMAN ──
+  const wsDetail=wb.addWorksheet('Detail Per Salesman',{views:[{state:'frozen',ySplit:4}]});
+  const detailHead=['Tanggal','Kode Salesman','Item','Target (tk)','Target (Rp)','Target (Carton)',
+    'Hi (tk)','Hi (Rp)','Hi (Carton-Pcs)','MTD (tk)','MTD (Rp)','MTD (Carton-Pcs)','Pencapaian (%)','Sisa Stok (di Gudang)'];
+  wsDetail.columns=detailHead.map((h,i)=>({width: i===2?20:16}));
+  styleTitleRows(wsDetail, detailHead.length);
+  wsDetail.addRow([]);
+  const hRowD=wsDetail.addRow(detailHead);
+  styleHeaderRow(hRowD);
+
+  const sortedReps=reps.slice().sort((a,b)=> a.date===b.date ? a.code.localeCompare(b.code) : a.date.localeCompare(b.date));
+  sortedReps.forEach((r,idx)=>{
+    const item=D.items.find(i=>i.id===r.itemId);
+    const target   = parseFloat(D.targets?.[r.code+'_'+r.itemId])||0;
+    const targetRp = parseFloat(D.targetsRp?.[r.code+'_'+r.itemId])||0;
+    const targetCrt= parseFloat(D.targetsCrt?.[r.code+'_'+r.itemId])||0;
+    const isi      = getIsiFor(r.code,r.itemId);
+    const mtdSet=D.reports.filter(x=>x.code===r.code&&x.itemId===r.itemId&&x.date>=(D.periodStart||'')&&x.date<=r.date);
+    const mtdTk=mtdSet.reduce((s,x)=>s+(x.hi||0),0);
+    const mtdRp=mtdSet.reduce((s,x)=>s+(x.hiRp||0),0);
+    let mc=0,mp=0; mtdSet.forEach(x=>{const n=normCP(x.hiCrt,x.hiPcs,isi);mc+=n.crt;mp+=n.pcs;});
+    const mtdCP=normCP(mc,mp,isi);
+    const hiCP =normCP(r.hiCrt,r.hiPcs,isi);
+    const pct  =target>0?(mtdTk/target*100):0;
+
+    const row=wsDetail.addRow([
+      fmtDate(r.date), r.code, item?.name||'-',
+      target, targetRp, targetCrt,
+      r.hi||0, r.hiRp||0, fmtCP(hiCP),
+      mtdTk, mtdRp, fmtCP(mtdCP),
+      pct/100,
+      fmtStok(r.stok)
+    ]);
+    const bgArgb = idx%2===0 ? COL.rowA : COL.rowB;
+    row.eachCell((c,colNum)=>{
+      c.border=allBorders;
+      c.fill={type:'pattern',pattern:'solid',fgColor:{argb:bgArgb}};
+      c.alignment={vertical:'middle',horizontal: colNum<=3?'left':'center'};
+      if([4,7,10].includes(colNum)) c.numFmt='#,##0';
+      if([5,8,11].includes(colNum)){ c.numFmt='"Rp"#,##0'; c.font={color:{argb:COL.green}}; }
+      if([6,9,12].includes(colNum)) c.font={color:{argb:COL.orange}};
+      if(colNum===13){ c.numFmt='0.0%'; c.font={bold:true,color:{argb:COL.red}}; }
+      if(colNum===14 && c.value==='KOSONG'){ c.font={bold:true,color:{argb:COL.red}}; c.fill={type:'pattern',pattern:'solid',fgColor:{argb:COL.redBg}}; }
+    });
+  });
+  wsDetail.autoFilter={from:{row:3,column:1},to:{row:3,column:detailHead.length}};
+
+  // ── SHEET 2: TOTAL REKAP SUPERVISOR (per item, seluruh salesman) ──
+  const wsTotal=wb.addWorksheet('Total Rekap Supervisor',{views:[{state:'frozen',ySplit:4}]});
+  const totalHead=['Item','Target (tk)','Target (Rp)','Target (Carton)',
+    'Total Hi (tk)','Total Hi (Rp)','Total Hi (Carton-Pcs)',
+    'Total MTD (tk)','Total MTD (Rp)','Total MTD (Carton-Pcs)','Pencapaian (%)','Sisa Stok Terakhir (di Gudang)'];
+  wsTotal.columns=totalHead.map((h,i)=>({width: i===0?22:18}));
+  styleTitleRows(wsTotal, totalHead.length);
+  wsTotal.addRow([]);
+  const hRowT=wsTotal.addRow(totalHead);
+  styleHeaderRow(hRowT);
+
+  const perItem={};
+  reps.forEach(r=>{
+    if(!perItem[r.itemId]){
+      const it=D.items.find(i=>i.id===r.itemId);
+      perItem[r.itemId]={id:r.itemId,name:it?.name||'-',reps:[]};
+    }
+    perItem[r.itemId].reps.push(r);
+  });
+  const sum=(arr,f)=>arr.reduce((s,r)=>s+(r[f]||0),0);
+
+  Object.values(perItem).forEach((item,idx)=>{
+    const codes=[...new Set(item.reps.map(r=>r.code))];
+    const tgt=(map)=>codes.reduce((s,c)=>s+(parseFloat(map?.[c+'_'+item.id])||0),0);
+    const totalTarget=tgt(D.targets);
+    const totalRp    =tgt(D.targetsRp);
+    const totalCrt   =tgt(D.targetsCrt);
+
+    const hi  =sum(item.reps,'hi');
+    const hiRp=sum(item.reps,'hiRp');
+    const pct =totalTarget>0?(hi/totalTarget):0;
+
+    const refIsi=getRefIsi(item.id);
+    const aggCP=(arr)=>{
+      let c=0,p=0,tp=0;
+      arr.forEach(r=>{
+        const isi=getIsiFor(r.code,item.id)||refIsi;
+        c+=(r.hiCrt||0); p+=(r.hiPcs||0);
+        tp+=(r.hiCrt||0)*isi+(r.hiPcs||0);
+      });
+      if(refIsi>0) return {crt:Math.floor(tp/refIsi),pcs:tp%refIsi};
+      return {crt:c,pcs:p};
+    };
+    const hiCP=aggCP(item.reps);
+    const latestStok=item.reps.slice().sort((a,b)=>(a.date+a.ts).localeCompare(b.date+b.ts)).pop();
+
+    const row=wsTotal.addRow([
+      item.name, totalTarget, totalRp, totalCrt,
+      hi, hiRp, fmtCP(hiCP),
+      hi, hiRp, fmtCP(hiCP),
+      pct,
+      fmtStok(latestStok?.stok)
+    ]);
+    const bgArgb = idx%2===0 ? COL.rowA : COL.rowB;
+    row.eachCell((c,colNum)=>{
+      c.border=allBorders;
+      c.fill={type:'pattern',pattern:'solid',fgColor:{argb:bgArgb}};
+      c.alignment={vertical:'middle',horizontal: colNum===1?'left':'center'};
+      if(colNum===1) c.font={bold:true};
+      if([2,5,8].includes(colNum)) c.numFmt='#,##0';
+      if([3,6,9].includes(colNum)){ c.numFmt='"Rp"#,##0'; c.font={color:{argb:COL.green}}; }
+      if([4,7,10].includes(colNum)) c.font={color:{argb:COL.orange}};
+      if(colNum===11){ c.numFmt='0.0%'; c.font={bold:true,color:{argb:COL.red},size:12}; }
+      if(colNum===12 && c.value==='KOSONG'){ c.font={bold:true,color:{argb:COL.red}}; c.fill={type:'pattern',pattern:'solid',fgColor:{argb:COL.redBg}}; }
+    });
+  });
+  wsTotal.autoFilter={from:{row:3,column:1},to:{row:3,column:totalHead.length}};
+
+  const buf=await wb.xlsx.writeBuffer();
+  const blob=new Blob([buf],{type:'application/octet-stream'});
+  const url=URL.createObjectURL(blob);
+  const fname='Laporan_Distribusi_'+ds+(de!==ds?'_sd_'+de:'')+'.xlsx';
+  const a=document.createElement('a');
+  a.href=url; a.download=fname; document.body.appendChild(a); a.click();
+  document.body.removeChild(a); URL.revokeObjectURL(url);
+  toast('Export Excel berhasil!');
 }
 
 function initSettings(){
@@ -1187,36 +1453,6 @@ function buildLoginSelect(){
   document.getElementById('mPeriodStart').value=D.periodStart||today.slice(0,7)+'-01';
   document.getElementById('mPeriodEnd').value=D.periodEnd||new Date(new Date().getFullYear(),new Date().getMonth()+1,0).toISOString().split('T')[0];
   document.getElementById('mItemDate').value=today;
-})();
-</script>
-<!-- ===== TOMBOL MATA PASSWORD (lihat/sembunyikan) — otomatis untuk semua kolom password ===== -->
-<style>
-.eye-wrap{position:relative;display:block;width:100%}
-.eye-wrap > input{padding-right:48px !important;box-sizing:border-box}
-.eye-btn{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:19px;line-height:1;cursor:pointer;padding:6px 8px;opacity:.75;-webkit-tap-highlight-color:transparent}
-.eye-btn:active{opacity:1}
-</style>
-<script>
-(function(){
-  function pasang(inp){
-    if(inp.getAttribute('data-eye')) return;
-    inp.setAttribute('data-eye','1');
-    var wrap = document.createElement('span'); wrap.className = 'eye-wrap';
-    inp.parentNode.insertBefore(wrap, inp); wrap.appendChild(inp);
-    var b = document.createElement('button'); b.type = 'button'; b.className = 'eye-btn';
-    b.setAttribute('aria-label','Lihat password'); b.textContent = '\uD83D\uDC41\uFE0F';
-    b.addEventListener('click', function(e){
-      e.preventDefault();
-      var lihat = inp.type === 'password';
-      inp.type = lihat ? 'text' : 'password';
-      b.textContent = lihat ? '\uD83D\uDE48' : '\uD83D\uDC41\uFE0F';
-      b.setAttribute('aria-label', lihat ? 'Sembunyikan password' : 'Lihat password');
-    });
-    wrap.appendChild(b);
-  }
-  function semua(){ document.querySelectorAll('input[type=password]').forEach(pasang); }
-  semua();
-  new MutationObserver(semua).observe(document.body, {childList:true, subtree:true});
 })();
 </script>
 </body>

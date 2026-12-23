@@ -159,7 +159,13 @@ header p{font-size:11px;color:var(--muted);}
   .actions-row{flex-direction:column;}
   .btn{width:100%;text-align:center;}
 }
+.pass-wrap{position:relative;}
+.pass-wrap input{padding-right:40px !important;width:100%;box-sizing:border-box;}
+.pass-eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:17px;opacity:.65;user-select:none;line-height:1;}
+.pass-eye:hover{opacity:1;}
+.pass-eye.pass-hidden{opacity:.35;}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 </head>
 <body>
 
@@ -171,8 +177,11 @@ header p{font-size:11px;color:var(--muted);}
     <p>Masukkan kode dan password untuk login</p>
     <input type="text" id="loginCode" placeholder="Kode (contoh: S005)" maxlength="12"
       onkeydown="if(event.key==='Enter')document.getElementById('loginPass').focus()">
-    <input type="password" id="loginPass" placeholder="Password"
-      onkeydown="if(event.key==='Enter')doLogin()">
+    <div class="pass-wrap">
+      <input type="password" id="loginPass" placeholder="Password"
+        onkeydown="if(event.key==='Enter')doLogin()">
+      <span class="pass-eye" onclick="togglePass('loginPass',this)">&#128065;</span>
+    </div>
     <button class="login-btn" onclick="doLogin()">Masuk</button>
     <div class="login-error" id="loginError">Kode atau password salah.</div>
     <div class="login-loading" id="loginLoading"><span class="spinner"></span>Memverifikasi...</div>
@@ -308,6 +317,7 @@ header p{font-size:11px;color:var(--muted);}
           <div class="actions-row">
             <button class="btn btn-ghost" onclick="spvLoad()">&#128260; Refresh</button>
             <button class="btn btn-blue" onclick="generateWA()">&#128203; Generate Rekap WA</button>
+            <button class="btn btn-green" onclick="exportExcel()">&#128202; Export Excel</button>
           </div>
           <div class="output-box" id="outputBox">
             <button class="copy-btn" onclick="copyOutput()">Copy</button>
@@ -355,15 +365,24 @@ header p{font-size:11px;color:var(--muted);}
           <h2><span class="dot"></span>Ganti Password Supervisor</h2>
           <div class="field-group">
             <label>Password Lama</label>
-            <input type="password" id="spvPassLama" placeholder="Password lama">
+            <div class="pass-wrap">
+              <input type="password" id="spvPassLama" placeholder="Password lama">
+              <span class="pass-eye" onclick="togglePass('spvPassLama',this)">&#128065;</span>
+            </div>
           </div>
           <div class="field-group">
             <label>Password Baru</label>
-            <input type="password" id="spvPassBaru" placeholder="Password baru">
+            <div class="pass-wrap">
+              <input type="password" id="spvPassBaru" placeholder="Password baru">
+              <span class="pass-eye" onclick="togglePass('spvPassBaru',this)">&#128065;</span>
+            </div>
           </div>
           <div class="field-group">
             <label>Konfirmasi Password Baru</label>
-            <input type="password" id="spvPassKonfirm" placeholder="Ulangi password baru">
+            <div class="pass-wrap">
+              <input type="password" id="spvPassKonfirm" placeholder="Ulangi password baru">
+              <span class="pass-eye" onclick="togglePass('spvPassKonfirm',this)">&#128065;</span>
+            </div>
           </div>
           <div class="vmsg" id="spvPassMsg"></div>
           <div class="actions-row" style="margin-top:14px;">
@@ -393,7 +412,10 @@ header p{font-size:11px;color:var(--muted);}
     </div>
     <div class="field-group">
       <label>Password</label>
-      <input type="password" id="ms_pass" placeholder="Password login salesman">
+      <div class="pass-wrap">
+        <input type="password" id="ms_pass" placeholder="Password login salesman">
+        <span class="pass-eye" onclick="togglePass('ms_pass',this)">&#128065;</span>
+      </div>
     </div>
     <div class="vmsg" id="modalSlmMsg"></div>
     <div class="actions-row" style="margin-top:14px;">
@@ -412,7 +434,14 @@ var SHEET_URL='https://demo.local/koleksi';
 var currentRole=null,currentCode=null,currentNama=null;
 var slmList=[],editKodeTarget=null,lastDataMap={};
 
+function togglePass(id,el){
+  var inp=document.getElementById(id);
+  if(inp.type==='password'){inp.type='text';el.classList.remove('pass-hidden');}
+  else{inp.type='password';el.classList.add('pass-hidden');}
+}
 function fmtRp(n){n=parseFloat(n)||0;return 'Rp '+Math.round(n).toLocaleString('id-ID');}
+function fmtPersen(bagian,total){total=parseFloat(total)||0;bagian=parseFloat(bagian)||0;if(total<=0)return '0,0%';var p=(bagian/total)*100;return p.toLocaleString('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';}
+function persenAngka(bagian,total){total=parseFloat(total)||0;bagian=parseFloat(bagian)||0;if(total<=0)return 0;return (bagian/total)*100;}
 function todayStr(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function fmtTglLong(v){
   if(!v)return '&#8212;';
@@ -540,7 +569,7 @@ function slmValidate(){
       btn.textContent='\u23f3 Validasi & Kirim';btn.disabled=false;
       if(res.status==='ok'){
         vmsg.className='vmsg ok';
-        vmsg.textContent='\u2705 LAPORAN TERKIRIM!\n\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nTotal Collection : '+fmtRp(totalCol)+'\n  Giro                : '+fmtRp(data.giro)+'\n  Transfer          : '+fmtRp(data.transfer)+'\n  QRIS               : '+fmtRp(data.qris)+'\n  MB                   : '+fmtRp(data.mb)+'\n  Non MB           : '+fmtRp(data.nonmb)+'\n\nSetor ATM BCA  : '+fmtRp(data.atmBca)+'\nSetor BRILink    : '+fmtRp(data.brilink)+'\nSisa Tunai SPO : '+fmtRp(data.sisaTunai)+'\nTotal Setor+Sisa: '+fmtRp(setor)+'\n\n\u2713 Semua angka cocok';
+        vmsg.textContent='\u2705 LAPORAN TERKIRIM!\n\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\nTotal Collection : '+fmtRp(totalCol)+'\n  Giro                : '+fmtRp(data.giro)+'\n  Transfer          : '+fmtRp(data.transfer)+'\n  QRIS               : '+fmtRp(data.qris)+'\n  MB                   : '+fmtRp(data.mb)+'\n  Non MB           : '+fmtRp(data.nonmb)+'\n\nSetor ATM BCA  : '+fmtRp(data.atmBca)+'\nSetor BRILink    : '+fmtRp(data.brilink)+'\nSisa Tunai SPO : '+fmtRp(data.sisaTunai)+'\nTotal Setor+Sisa: '+fmtRp(setor)+'\n% Sisa Tunai SPO : '+fmtPersen(data.sisaTunai,setor)+'\n\n\u2713 Semua angka cocok';
         flashSaved();
       } else {vmsg.className='vmsg err';vmsg.textContent='\u274c Gagal kirim. Coba lagi.';}
     })
@@ -629,6 +658,7 @@ function renderSpv(data,tgl){
     '<tr><td>Setor ATM MANDIRI</td><td>'+fmtRp(tot.mandiri)+'</td></tr>'+
     '<tr><td>Sisa Tunai ke SPO</td><td>'+fmtRp(tot.sisaTunai)+'</td></tr>'+
     '<tr><td><b>Total Setor+Sisa</b></td><td><b>'+fmtRp(setorTot)+'</b></td></tr>'+
+    '<tr><td>% Sisa Tunai ke SPO</td><td>'+fmtPersen(tot.sisaTunai,setorTot)+'</td></tr>'+
     (selisih!==0?'<tr class="tr-warn"><td>\u26a0 SELISIH TUNAI</td><td>'+fmtRp(Math.abs(selisih))+'</td></tr>':'');
 
   var allOk=countValid===total&&errorNames.length===0&&selisih===0;
@@ -681,6 +711,7 @@ function lihatRincian(kode,nama,tgl){
     '<div class="r-item"><div class="lbl">Setor ATM MANDIRI</div><div class="val">'+fmtRp(d.mandiri||0)+'</div></div>'+
     '<div class="r-item"><div class="lbl">Sisa Tunai ke SPO</div><div class="val">'+fmtRp(d.sisaTunai)+'</div></div>'+
     '<div class="r-item"><div class="lbl">Total Setor+Sisa</div><div class="val">'+fmtRp(setor)+'</div></div>'+
+    '<div class="r-item"><div class="lbl">% Sisa Tunai ke SPO</div><div class="val">'+fmtPersen(d.sisaTunai,setor)+'</div></div>'+
     (valid?'':'<div class="r-item r-warn"><div class="lbl">\u26a0 SELISIH TUNAI</div><div class="val">'+fmtRp(selisih)+'</div></div>');
 
   document.getElementById('halamanDaftar').style.display='none';
@@ -728,7 +759,8 @@ function generateWA(){
       '\nSetor ATM INNA     : '+fmtRp(tot.inna)+
       '\nSetor ATM/Link BSI : '+fmtRp(tot.bsi)+
       '\nSetor ATM MANDIRI  : '+fmtRp(tot.mandiri)+
-      '\nSisa Tunai ke SPO : '+fmtRp(tot.sisaTunai);
+      '\nSisa Tunai ke SPO : '+fmtRp(tot.sisaTunai)+
+      '\n% Sisa Tunai ke SPO : '+fmtPersen(tot.sisaTunai,setor);
     var issues=[].concat(
       pendingNames.map(function(c){return '\u2022 '+c+' (belum lapor)';}),
       errorNames.map(function(c){return '\u2022 '+c+' (ada selisih)';})
@@ -739,6 +771,138 @@ function generateWA(){
     box.scrollIntoView({behavior:'smooth',block:'start'});
   });
 }
+// EXPORT EXCEL (styled)
+function exportExcel(){
+  var tgl=document.getElementById('spvTgl').value||todayStr();
+  apiCall({action:'getData',tgl:tgl})
+  .then(function(res){
+    if(res.status!=='ok'){alert('Gagal mengambil data.');return;}
+    if(res.salesman)slmList=res.salesman;
+    var map={};(res.data||[]).forEach(function(d){map[d.kode]=d;});
+    var headers=['Kode','Nama','Giro','Transfer','QRIS','Jml Toko QRIS','MB','Non MB','Setor ATM BCA','Setor BRILink','Setor ATM INNA','Setor ATM/Link BSI','Setor ATM MANDIRI','Sisa Tunai ke SPO','Total Setoran','% Sisa Tunai SPO','Total Collection','Status'];
+    var moneyCols=[2,3,4,6,7,8,9,10,11,12,13,14,16];
+    var tot={giro:0,transfer:0,qris:0,tokoQris:0,mb:0,nonmb:0,atmBca:0,brilink:0,inna:0,bsi:0,mandiri:0,sisaTunai:0};
+    var totSetor=0,totCol=0,validCount=0,total=slmList.length;
+    var dataRows=[];
+    slmList.forEach(function(slm){
+      var d=map[slm.kode];
+      if(!d){
+        dataRows.push({cells:[slm.kode,slm.nama,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,'Belum Lapor'],status:'pending'});
+        return;
+      }
+      var giro=parseFloat(d.giro)||0,transfer=parseFloat(d.transfer)||0,qris=parseFloat(d.qris)||0,
+        tokoQris=parseFloat(d.tokoQris)||0,mb=parseFloat(d.mb)||0,nonmb=parseFloat(d.nonmb)||0,
+        atmBca=parseFloat(d.atmBca)||0,brilink=parseFloat(d.brilink)||0,inna=parseFloat(d.inna)||0,
+        bsi=parseFloat(d.bsi)||0,mandiri=parseFloat(d.mandiri)||0,sisaTunai=parseFloat(d.sisaTunai)||0;
+      var tunai=mb+nonmb;
+      var setor=atmBca+brilink+inna+bsi+mandiri+sisaTunai;
+      var totalCol=giro+transfer+qris+tunai;
+      var ok=(tunai===setor);
+      dataRows.push({cells:[slm.kode,slm.nama,giro,transfer,qris,tokoQris,mb,nonmb,atmBca,brilink,inna,bsi,mandiri,sisaTunai,setor,persenAngka(sisaTunai,setor)/100,totalCol,ok?'Valid':'Selisih'],status:ok?'valid':'error'});
+      if(ok){
+        validCount++;
+        tot.giro+=giro;tot.transfer+=transfer;tot.qris+=qris;tot.tokoQris+=tokoQris;tot.mb+=mb;tot.nonmb+=nonmb;
+        tot.atmBca+=atmBca;tot.brilink+=brilink;tot.inna+=inna;tot.bsi+=bsi;tot.mandiri+=mandiri;tot.sisaTunai+=sisaTunai;
+        totSetor+=setor;totCol+=totalCol;
+      }
+    });
+
+    var FONT='Calibri';
+    var cBorder={style:'thin',color:{rgb:'D9DEE4'}};
+    var allBorders={top:cBorder,bottom:cBorder,left:cBorder,right:cBorder};
+    var titleRow=0,subRow=1,blankRow=2,headRow=3,firstDataRow=4;
+    var lastDataRow=firstDataRow+dataRows.length-1;
+    var totalRow=lastDataRow+1;
+    var nCols=headers.length;
+
+    function cell(v,style){return {v:v,t:(typeof v==='number')?'n':'s',s:style};}
+    function moneyStyle(extra){return Object.assign({font:{name:FONT,sz:10},numFmt:'"Rp" #,##0',border:allBorders,alignment:{horizontal:'right',vertical:'center'}},extra||{});}
+    function pctStyle(extra){return Object.assign({font:{name:FONT,sz:10},numFmt:'0.0%',border:allBorders,alignment:{horizontal:'right',vertical:'center'}},extra||{});}
+    function textStyle(extra){return Object.assign({font:{name:FONT,sz:10},border:allBorders,alignment:{horizontal:'left',vertical:'center'}},extra||{});}
+
+    var aoa=[];
+    for(var r=0;r<=totalRow;r++){aoa.push(new Array(nCols).fill(''));}
+    var ws={};
+    function setCell(addr,c){ws[addr]=c;}
+    function colLetter(i){var s='';i++;while(i>0){var m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26);}return s;}
+
+    // Title
+    setCell('A'+(titleRow+1),{v:'REKAP COLLECTION HARIAN',t:'s',s:{font:{name:FONT,sz:15,bold:true,color:{rgb:'FFFFFF'}},fill:{fgColor:{rgb:'1F6FEB'}},alignment:{horizontal:'left',vertical:'center'}}});
+    // Subtitle (tanggal + status)
+    setCell('A'+(subRow+1),{v:'Tanggal: '+fmtTglLong(tgl)+'   |   Valid: '+validCount+'/'+total+' Salesman',t:'s',s:{font:{name:FONT,sz:10,italic:true,color:{rgb:'57606A'}}}});
+
+    // Header row
+    headers.forEach(function(h,ci){
+      setCell(colLetter(ci)+(headRow+1),{v:h,t:'s',s:{font:{name:FONT,sz:10,bold:true,color:{rgb:'FFFFFF'}},fill:{fgColor:{rgb:'2D3542'}},border:allBorders,alignment:{horizontal:'center',vertical:'center',wrapText:true}}});
+    });
+
+    // Data rows
+    dataRows.forEach(function(row,ri){
+      var rIdx=firstDataRow+ri;
+      var zebra=(ri%2===0)?'FFFFFF':'F6F8FA';
+      var statusFill = row.status==='error' ? 'FDE2E2' : (row.status==='pending' ? 'F1F3F5' : zebra);
+      row.cells.forEach(function(v,ci){
+        var isMoney=moneyCols.indexOf(ci)!==-1;
+        var isPct=(ci===15);
+        var isStatus=(ci===nCols-1);
+        var baseFill={fgColor:{rgb:statusFill}};
+        var style;
+        if(isMoney)style=moneyStyle({fill:baseFill});
+        else if(isPct)style=pctStyle({fill:baseFill});
+        else if(isStatus){
+          var fg=row.status==='error'?'C0392B':(row.status==='pending'?'8A94A3':'1E7E34');
+          style={font:{name:FONT,sz:10,bold:true,color:{rgb:fg}},fill:baseFill,border:allBorders,alignment:{horizontal:'center',vertical:'center'}};
+        }
+        else style=textStyle({fill:baseFill,alignment:{horizontal:(ci===0)?'center':'left',vertical:'center'}});
+        setCell(colLetter(ci)+(rIdx+1),cell(v,style));
+      });
+    });
+
+    // Total row
+    var totCells=['TOTAL','',tot.giro,tot.transfer,tot.qris,tot.tokoQris,tot.mb,tot.nonmb,tot.atmBca,tot.brilink,tot.inna,tot.bsi,tot.mandiri,tot.sisaTunai,totSetor,persenAngka(tot.sisaTunai,totSetor)/100,totCol,''];
+    totCells.forEach(function(v,ci){
+      var isMoney=moneyCols.indexOf(ci)!==-1;
+      var isPct=(ci===15);
+      var fillGold={fgColor:{rgb:'FFF3C4'}};
+      var style;
+      if(isMoney)style=moneyStyle({font:{name:FONT,sz:10,bold:true},fill:fillGold});
+      else if(isPct)style=pctStyle({font:{name:FONT,sz:10,bold:true},fill:fillGold});
+      else style={font:{name:FONT,sz:10,bold:true},fill:fillGold,border:allBorders,alignment:{horizontal:(ci===0)?'center':'left',vertical:'center'}};
+      setCell(colLetter(ci)+(totalRow+1),cell(v,style));
+    });
+
+    ws['!ref']='A1:'+colLetter(nCols-1)+(totalRow+1);
+    ws['!merges']=[
+      {s:{r:titleRow,c:0},e:{r:titleRow,c:nCols-1}},
+      {s:{r:subRow,c:0},e:{r:subRow,c:nCols-1}}
+    ];
+    ws['!rows']=[{hpt:26},{hpt:18},{hpt:6},{hpt:28}];
+    ws['!cols']=headers.map(function(h,i){
+      if(i===1)return{wch:18};
+      if(i===0)return{wch:8};
+      if(i===17)return{wch:11};
+      return{wch:15};
+    });
+    ws['!freeze']={xSplit:0,ySplit:headRow+1};
+
+    var wb={SheetNames:['Rekap '+tgl],Sheets:{}};
+    wb.Sheets['Rekap '+tgl]=ws;
+
+    try{
+      XLSX.writeFile(wb,'Rekap-Collection-'+tgl+'.xlsx');
+    }catch(err){
+      var csvRows=[headers].concat(dataRows.map(function(r){return r.cells;})).concat([totCells]);
+      var csv=csvRows.map(function(r){return r.map(function(v){return '"'+String(v).replace(/"/g,'""')+'"';}).join(',');}).join('\n');
+      var blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+      var a=document.createElement('a');
+      a.href=URL.createObjectURL(blob);
+      a.download='Rekap-Collection-'+tgl+'.csv';
+      a.click();
+    }
+  })
+  .catch(function(){alert('Tidak bisa terhubung ke server.');});
+}
+
 function copyOutput(){
   navigator.clipboard.writeText(document.getElementById('outputText').textContent).then(function(){
     var btn=document.querySelector('.copy-btn');
@@ -831,36 +995,6 @@ function gantiPassSpv(){
 
 document.getElementById('modalSlm').addEventListener('click',function(e){if(e.target===this)closeModalSlm();});
 function previewToko(){var v=parseInt(document.getElementById('f_tokoQris').value)||0;document.getElementById('pv_tokoQris').textContent=v>0?v+' toko':'';}	
-</script>
-<!-- ===== TOMBOL MATA PASSWORD (lihat/sembunyikan) — otomatis untuk semua kolom password ===== -->
-<style>
-.eye-wrap{position:relative;display:block;width:100%}
-.eye-wrap > input{padding-right:48px !important;box-sizing:border-box}
-.eye-btn{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:19px;line-height:1;cursor:pointer;padding:6px 8px;opacity:.75;-webkit-tap-highlight-color:transparent}
-.eye-btn:active{opacity:1}
-</style>
-<script>
-(function(){
-  function pasang(inp){
-    if(inp.getAttribute('data-eye')) return;
-    inp.setAttribute('data-eye','1');
-    var wrap = document.createElement('span'); wrap.className = 'eye-wrap';
-    inp.parentNode.insertBefore(wrap, inp); wrap.appendChild(inp);
-    var b = document.createElement('button'); b.type = 'button'; b.className = 'eye-btn';
-    b.setAttribute('aria-label','Lihat password'); b.textContent = '\uD83D\uDC41\uFE0F';
-    b.addEventListener('click', function(e){
-      e.preventDefault();
-      var lihat = inp.type === 'password';
-      inp.type = lihat ? 'text' : 'password';
-      b.textContent = lihat ? '\uD83D\uDE48' : '\uD83D\uDC41\uFE0F';
-      b.setAttribute('aria-label', lihat ? 'Sembunyikan password' : 'Lihat password');
-    });
-    wrap.appendChild(b);
-  }
-  function semua(){ document.querySelectorAll('input[type=password]').forEach(pasang); }
-  semua();
-  new MutationObserver(semua).observe(document.body, {childList:true, subtree:true});
-})();
 </script>
 </body>
 </html>
