@@ -114,6 +114,11 @@ tr:hover td{background:rgba(255,255,255,.02)}
   .tsRow{grid-template-columns:70px 1fr 90px}
   .main{padding:12px}.loginCard{padding:24px}
 }
+.pass-wrap{position:relative;}
+.pass-wrap input{padding-right:42px !important;width:100%;box-sizing:border-box;}
+.pass-eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:18px;opacity:.7;user-select:none;line-height:1;padding:4px;}
+.pass-eye.pass-hidden{opacity:.35;}
+.lupaPwd{display:block;margin-top:12px;text-align:center;font-size:12px;color:var(--muted);text-decoration:underline;cursor:pointer;background:none;border:0;width:100%;font-family:inherit}
 </style>
 </head>
 <body>
@@ -154,8 +159,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
       </div>
       <div class="fGroup">
         <label>Password</label>
-        <input type="password" id="salesPwd" placeholder="Masukkan password..."
-          onkeydown="if(event.key==='Enter')doLoginSales()">
+        <div class="pass-wrap"><input type="password" id="salesPwd" placeholder="Masukkan password..."
+          onkeydown="if(event.key==='Enter')doLoginSales()"><span class="pass-eye pass-hidden" onclick="togglePass('salesPwd',this)">&#128065;</span></div>
       </div>
       <button class="btn btn-primary btn-full" onclick="doLoginSales()">Login Salesman</button>
     </div>
@@ -169,10 +174,11 @@ tr:hover td{background:rgba(255,255,255,.02)}
       </div>
       <div class="fGroup">
         <label>Password</label>
-        <input type="password" id="inPass" placeholder="Masukkan password..."
-          onkeydown="if(event.key==='Enter')doLoginSuper()">
+        <div class="pass-wrap"><input type="password" id="inPass" placeholder="Masukkan password..."
+          onkeydown="if(event.key==='Enter')doLoginSuper()"><span class="pass-eye pass-hidden" onclick="togglePass('inPass',this)">&#128065;</span></div>
       </div>
       <button class="btn btn-primary btn-full" onclick="doLoginSuper()">Login Supervisor</button>
+      <button type="button" class="lupaPwd" onclick="lupaPwdSuper()">Lupa password supervisor?</button>
     </div>
   </div>
 </div>
@@ -520,6 +526,19 @@ function load(){
   if(!D.targetsRp) D.targetsRp={};
 }
 function save(){localStorage.setItem(KEY,JSON.stringify(D));}
+function togglePass(id,el){
+  const inp=document.getElementById(id); if(!inp) return;
+  if(inp.type==='password'){inp.type='text';el.classList.remove('pass-hidden');}
+  else{inp.type='password';el.classList.add('pass-hidden');}
+}
+// Password tersimpan di browser HP/laptop ini saja. Reset hanya mengembalikan password &
+// username supervisor ke bawaan; data laporan, target & item TIDAK dihapus.
+function lupaPwdSuper(){
+  if(!confirm('Reset password supervisor di perangkat ini?\n\nUsername kembali: SPV\nPassword kembali: supervisor123\n\nData laporan, target & item TIDAK dihapus.')) return;
+  D.pwd='supervisor123'; D.superUser='SPV'; save();
+  document.getElementById('inUser').value='SPV'; document.getElementById('inPass').value='';
+  document.getElementById('errLogin').innerHTML='<div class="alert alert-ok">✅ Password direset. Login: SPV / supervisor123, lalu segera ganti di Pengaturan.</div>';
+}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
 
 function toast(msg,type='ok'){

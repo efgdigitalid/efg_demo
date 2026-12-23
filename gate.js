@@ -2,8 +2,9 @@
 var TOKO = {
   QRIS_GAMBAR : 'qris.png',                         // timpa file qris.png dengan gambar QRIS Anda
   HARGA       : 'Rp 119.000',                                 // contoh: 'Rp 350.000' (kosong = harga tidak ditampilkan)
-  WA_NOMOR    : '6282236931867',                                 // nomor WhatsApp Anda, format 628xxxxxxxxxx (WAJIB diisi)
-  NAMA_PRODUK : 'Aplikasi Laporan Harian Sales'
+  WA_NOMOR    : '',                                 // nomor WhatsApp Anda, format 628xxxxxxxxxx (WAJIB diisi)
+  NAMA_PRODUK : 'Aplikasi Laporan Harian Sales',
+  STAT_URL    : ''                                  // URL /exec Server Lisensi (EFG LISENSI) untuk hitung pengunjung (kosong = tidak dihitung)
 };
 var SAWER = TOKO;   // nama lama, dipakai halaman lain
 (function(){
@@ -33,6 +34,28 @@ var SAWER = TOKO;   // nama lama, dipakai halaman lain
   var LANJUT={mandiri:'Penjual mengirim <b>link template</b> &amp; <b>panduan pemasangan</b> lewat WhatsApp.',
               dipasangkan:'Penjual menghubungi Anda untuk <b>jadwal pemasangan</b> lewat video call (±15 menit).'};
   function el(id){ return document.getElementById(id); }
+  // ---- hitung pengunjung (tanpa data pribadi: hanya ID acak perangkat, halaman, asal, HP/Komputer) ----
+  var sudahCatat={};
+  function simpan(k,v,sesi){ try{ (sesi?sessionStorage:localStorage).setItem(k,v); }catch(e){} }
+  function ambil(k,sesi){ try{ return (sesi?sessionStorage:localStorage).getItem(k)||''; }catch(e){ return ''; } }
+  function catat(aksi,sekali){
+    var u=String(TOKO.STAT_URL||'').trim();
+    if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)) return;
+    var q=new URLSearchParams(location.search);
+    if(q.get('saya')==='1') simpan('efg_saya','1');            // buka demo sekali dengan ?saya=1 → kunjungan Anda sendiri tidak dihitung
+    if(q.get('saya')==='0') simpan('efg_saya','');
+    if(ambil('efg_saya')==='1') return;
+    if(sekali){ if(sudahCatat[aksi]) return; sudahCatat[aksi]=1; }
+    var vid=ambil('efg_vid'); if(!vid){ vid='v'+Date.now().toString(36)+Math.random().toString(36).slice(2,8); simpan('efg_vid',vid); }
+    var dari=q.get('dari')||ambil('efg_dari',true);
+    if(!dari){ try{ var rf=document.referrer?new URL(document.referrer).hostname:''; if(rf && rf!==location.hostname) dari=rf; }catch(e){} }
+    if(dari) simpan('efg_dari',dari,true);
+    var h=(location.pathname.split('/').pop()||'index.html').replace(/\.html$/,'')||'index';
+    var d=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)?'HP':'Komputer';
+    var img=new Image();
+    img.src=u+'?aksi=kunjungan&a='+aksi+'&h='+encodeURIComponent(h)+'&v='+vid+'&r='+encodeURIComponent(dari||'')+'&d='+d+'&t='+Date.now();
+    window.__efgStat=img.src;
+  }
   function teksWA(){
     return 'Halo, saya sudah membayar '+TOKO.NAMA_PRODUK+' via QRIS'+(TOKO.HARGA?' sebesar '+TOKO.HARGA:'')+'.\n'+
       'Pilihan pemasangan: '+LABEL[cara]+'.\n'+'Bukti pembayaran saya lampirkan.\n\n'+
@@ -75,15 +98,16 @@ var SAWER = TOKO;   // nama lama, dipakai halaman lain
     el('beliCara_mandiri').onclick=function(){ cara='mandiri'; segarkan(); };
     el('beliCara_dipasangkan').onclick=function(){ cara='dipasangkan'; segarkan(); };
     el('beliNama').oninput=segarkan; el('beliGmail').oninput=segarkan;
-    el('beliWa').onclick=function(ev){ if(!gmailOk()){ ev.preventDefault(); segarkan(); el('beliGmail').focus(); } };
+    el('beliWa').onclick=function(ev){ if(!gmailOk()){ ev.preventDefault(); segarkan(); el('beliGmail').focus(); return; } catat('wa',true); };
   }
   function tutup(){ var d=el('beliBox'); if(d) d.classList.remove('buka'); document.documentElement.style.overflow=''; }
   window.BELI=function(k){
-    pasangModal(); if(k==='mandiri'||k==='dipasangkan') cara=k; segarkan();
+    pasangModal(); if(k==='mandiri'||k==='dipasangkan') cara=k; segarkan(); catat('beli',true);
     el('beliBox').classList.add('buka'); document.documentElement.style.overflow='hidden';
     var b=el('beliBox'); b.scrollTop=0;
   };
   function mulai(){
+    catat('lihat',true);
     var st=document.createElement('style'); st.textContent=css; document.head.appendChild(st);
     var p=location.pathname;
     if(/salesman|supervisor|collection|distribusi/i.test(p)){
