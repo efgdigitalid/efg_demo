@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<script src="gate.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laporan Distribusi/Redistribusi/Produk Drive</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0d1117;--surface:#161b22;--surface2:#21262d;--border:#30363d;
+  --accent:#58a6ff;--green:#3fb950;--orange:#f0883e;--red:#f85149;
+  --text:#e6edf3;--muted:#8b949e;--purple:#bc8cff;
+}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+#loginWrap{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+.loginCard{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:36px;width:100%;max-width:400px}
+.loginCard h2{font-size:20px;font-weight:700;margin-bottom:4px;color:var(--accent)}
+.loginCard p{font-size:13px;color:var(--muted);margin-bottom:24px}
+.roleRow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px}
+.roleBtn{padding:12px;border:2px solid var(--border);background:var(--surface2);color:var(--muted);border-radius:8px;cursor:pointer;font-weight:600;font-size:13px;transition:.2s}
+.roleBtn.active{border-color:var(--accent);color:var(--accent);background:rgba(88,166,255,.08)}
+
+.fGroup{margin-bottom:14px}
+.fGroup label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
+.fGroup input,.fGroup select,.fGroup textarea{width:100%;padding:10px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:14px;font-family:inherit}
+.fGroup input:focus,.fGroup select:focus,.fGroup textarea:focus{outline:none;border-color:var(--accent)}
+.fGroup small{display:block;font-size:11px;color:var(--muted);margin-top:4px}
+
+.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border:none;border-radius:8px;font-weight:600;font-size:13px;cursor:pointer;transition:.2s;justify-content:center}
+.btn-full{width:100%}
+.btn-primary{background:var(--accent);color:#0d1117}.btn-primary:hover{opacity:.85}
+.btn-green{background:var(--green);color:#0d1117}.btn-green:hover{opacity:.85}
+.btn-red{background:var(--red);color:#fff;padding:6px 10px;font-size:12px}.btn-red:hover{opacity:.85}
+.btn-ghost{background:rgba(255,255,255,.06);color:var(--text);border:1px solid var(--border)}.btn-ghost:hover{background:rgba(255,255,255,.1)}
+.btn-copy{background:var(--purple);color:#fff}.btn-copy:hover{opacity:.85}
+
+.alert{padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:12px;display:flex;gap:8px;align-items:flex-start}
+.alert-err{background:rgba(248,81,73,.1);border:1px solid var(--red);color:var(--red)}
+.alert-ok{background:rgba(63,185,80,.1);border:1px solid var(--green);color:var(--green)}
+.alert-info{background:rgba(88,166,255,.1);border:1px solid var(--accent);color:var(--accent)}
+
+#toast{position:fixed;top:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.toastItem{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px 16px;font-size:13px;min-width:220px;animation:slideIn .3s ease;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.toastItem.ok{border-color:var(--green);color:var(--green)}
+.toastItem.err{border-color:var(--red);color:var(--red)}
+@keyframes slideIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+
+#modalOverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:500;align-items:center;justify-content:center;padding:20px}
+#modalOverlay.show{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto}
+.modal h3{font-size:15px;font-weight:700;margin-bottom:14px;color:var(--accent)}
+.modal textarea{width:100%;min-height:280px;padding:12px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;line-height:1.7;resize:vertical;font-family:monospace}
+.modal-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+
+#app{display:none;flex-direction:column;min-height:100vh}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 20px;display:flex;align-items:center;justify-content:space-between;height:56px;position:sticky;top:0;z-index:100}
+.topbar-title{font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px}
+.badge{background:rgba(88,166,255,.15);color:var(--accent);border:1px solid rgba(88,166,255,.3);padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.badge-spv{background:rgba(188,140,255,.15);color:var(--purple);border-color:rgba(188,140,255,.3)}
+.topbar-right{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.main{flex:1;padding:20px;max-width:900px;margin:0 auto;width:100%}
+
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-bottom:24px;overflow-x:auto}
+.tab{padding:10px 16px;background:none;border:none;color:var(--muted);cursor:pointer;font-size:13px;font-weight:600;border-bottom:2px solid transparent;white-space:nowrap;transition:.2s}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tabPane{display:none}.tabPane.active{display:block}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px;margin-bottom:16px}
+.cardTitle{font-size:14px;font-weight:700;color:var(--accent);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+
+.statBox{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:14px}
+.statLabel{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.statVal{font-size:22px;font-weight:700;color:var(--accent)}
+.statVal.green{color:var(--green)}.statVal.orange{color:var(--orange)}
+
+.tableWrap{overflow-x:auto;border-radius:8px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead{background:var(--surface2)}
+th{padding:10px 12px;text-align:left;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+td{padding:10px 12px;border-top:1px solid var(--border)}
+tr:hover td{background:rgba(255,255,255,.02)}
+.tdAccent{color:var(--accent);font-weight:600}
+.tdGreen{color:var(--green);font-weight:700}
+
+.tsRow{display:grid;grid-template-columns:80px 1fr 1fr 110px;gap:8px;align-items:center;padding:10px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;margin-bottom:8px}
+.tsCode{font-weight:700;color:var(--accent);font-size:13px}
+.tsInput{width:100%;padding:8px 10px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:14px}
+.tsInput:focus{outline:none;border-color:var(--accent)}
+.tsInputRp{width:100%;padding:8px 10px;background:var(--bg);border:1px solid rgba(63,185,80,.4);border-radius:6px;color:var(--green);font-size:14px}
+.tsInputRp:focus{outline:none;border-color:var(--green)}
+
+.divider{border:none;border-top:1px solid var(--border);margin:16px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.chip{display:flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:6px 12px;font-size:13px;font-weight:600}
+.chip span{color:var(--accent)}
+.empty{text-align:center;padding:40px;color:var(--muted);font-size:13px}
+.emptyIcon{font-size:36px;margin-bottom:8px}
+.inputBig{font-size:22px!important;padding:14px 16px!important;border:2px solid var(--accent)!important;text-align:center!important}
+
+.tsCard{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px}
+.tsCardHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.tsGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.tsGrid label{display:block;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px}
+.tsInputCrt{width:100%;padding:8px 10px;background:var(--bg);border:1px solid rgba(240,136,62,.45);border-radius:6px;color:var(--orange);font-size:14px}
+.tsInputCrt:focus{outline:none;border-color:var(--orange)}
+@media(max-width:600px){
+  .grid2,.grid3{grid-template-columns:1fr}
+  .tsRow{grid-template-columns:70px 1fr 90px}
+  .main{padding:12px}.loginCard{padding:24px}
+}
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<!-- MODAL COPY LAPORAN -->
+<div id="modalOverlay">
+  <div class="modal">
+    <h3 id="modalTitle">Generate Laporan</h3>
+    <textarea id="modalText" readonly onclick="this.select()"></textarea>
+    <div class="modal-btns">
+      <button class="btn btn-copy" style="flex:1" onclick="copyModal()">Copy Teks</button>
+      <button class="btn btn-ghost" onclick="closeModal()">Tutup</button>
+    </div>
+    <p style="font-size:11px;color:var(--muted);margin-top:10px">
+      Tap teks di atas lalu klik <strong>Copy Teks</strong>, kemudian paste ke WhatsApp atau chat manapun.
+    </p>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div id="loginWrap">
+  <div class="loginCard">
+    <h2>Laporan Distribusi/Redistribusi/Produk Drive</h2>
+    <p>Login sesuai role Anda</p>
+    <div class="roleRow">
+      <button class="roleBtn active" id="btnRoleSales" onclick="pickRole('salesman')">👤 Salesman</button>
+      <button class="roleBtn" id="btnRoleSuper" onclick="pickRole('supervisor')">🛡️ Supervisor</button>
+    </div>
+    <div id="errLogin"></div>
+
+    <!-- Salesman -->
+    <div id="formSales">
+      <div class="fGroup">
+        <label>Kode Salesman</label>
+        <select id="selCode"><option value="">-- Pilih Kode --</option></select>
+      </div>
+      <div class="fGroup">
+        <label>Password</label>
+        <input type="password" id="salesPwd" placeholder="Masukkan password..."
+          onkeydown="if(event.key==='Enter')doLoginSales()">
+      </div>
+      <button class="btn btn-primary btn-full" onclick="doLoginSales()">Login Salesman</button>
+    </div>
+
+    <!-- Supervisor -->
+    <div id="formSuper" style="display:none">
+      <div class="fGroup">
+        <label>Username</label>
+        <input type="text" id="inUser" placeholder="SPV"
+          onkeydown="if(event.key==='Enter')document.getElementById('inPass').focus()">
+      </div>
+      <div class="fGroup">
+        <label>Password</label>
+        <input type="password" id="inPass" placeholder="Masukkan password..."
+          onkeydown="if(event.key==='Enter')doLoginSuper()">
+      </div>
+      <button class="btn btn-primary btn-full" onclick="doLoginSuper()">Login Supervisor</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-title"><span>Laporan Dist/Redis/Produk Drive</span>
+      <span class="badge" id="topBadge">SALESMAN</span>
+    </div>
+    <div class="topbar-right">
+      <span id="topUser" style="font-weight:600"></span>
+      <button class="btn btn-ghost" onclick="doLogout()" style="padding:6px 12px;font-size:12px">Logout</button>
+    </div>
+  </div>
+
+  <div class="main">
+
+    <!-- SALESMAN DASHBOARD -->
+    <div id="dashSales" style="display:none">
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab(this,'paneSalesInput')">📝 Input Hasil</button>
+        <button class="tab" onclick="switchTab(this,'paneSalesHistory')">📅 Riwayat</button>
+      </div>
+
+      <div id="paneSalesInput" class="tabPane active">
+        <div class="card">
+          <div class="cardTitle">📝 Input Laporan Harian</div>
+          <div class="grid2">
+            <div class="fGroup">
+              <label>Tanggal</label>
+              <input type="date" id="inDate" onchange="onDateChange()">
+            </div>
+            <div class="fGroup">
+              <label>Item</label>
+              <select id="inItem" onchange="onItemChange()">
+                <option value="">-- Pilih Item --</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="inputDetail" style="display:none">
+            <!-- Target Info -->
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
+              <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px 14px">
+                <div style="font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Target (tk)</div>
+                <div style="font-size:22px;font-weight:700;color:var(--accent)" id="sdTarget">0</div>
+              </div>
+              <div style="background:var(--surface2);border:1px solid rgba(63,185,80,.35);border-radius:8px;padding:12px 14px">
+                <div style="font-size:11px;color:var(--green);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Target (Rp)</div>
+                <div style="font-size:18px;font-weight:700;color:var(--green)" id="sdTargetRp">Rp 0</div>
+              </div>
+              <div style="grid-column:1/-1;background:var(--surface2);border:1px solid rgba(240,136,62,.4);border-radius:8px;padding:12px 14px">
+                <div style="font-size:11px;color:var(--orange);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Target (Carton)</div>
+                <div style="font-size:18px;font-weight:700;color:var(--orange)" id="sdTargetCrt">0 crt</div>
+              </div>
+            </div>
+
+            <!-- Input TK -->
+            <div class="fGroup">
+              <label>✏️ Realisasi Hari Ini (tk)</label>
+              <input type="number" id="inHi" class="inputBig" min="0" step="0.1"
+                placeholder="0" oninput="recalc()" autocomplete="off" inputmode="decimal">
+              <small style="color:var(--accent)">👆 Ketuk kotak di atas lalu ketik angka realisasi</small>
+            </div>
+
+            <!-- Input RUPIAH -->
+            <div class="fGroup">
+              <label style="color:var(--green)">💰 Realisasi Hari Ini (Rp)</label>
+              <input type="number" id="inHiRp"
+                style="font-size:18px;padding:12px 16px;border:2px solid rgba(63,185,80,.5);background:var(--surface2);color:var(--green);border-radius:8px;width:100%"
+                min="0" step="1000" placeholder="0" oninput="recalc()" autocomplete="off" inputmode="decimal">
+              <small style="color:var(--green)">Isi nilai realisasi dalam Rupiah</small>
+            </div>
+
+            <!-- Input CARTON & PCS -->
+            <div class="fGroup">
+              <label style="color:var(--orange)">📦 Realisasi Hari Ini (Carton / Pcs)</label>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                <div>
+                  <input type="number" id="inHiCrt"
+                    style="font-size:18px;padding:12px 16px;border:2px solid rgba(240,136,62,.55);background:var(--surface2);color:var(--orange);border-radius:8px;width:100%;text-align:center"
+                    min="0" step="1" placeholder="0" oninput="recalc()" autocomplete="off" inputmode="numeric">
+                  <small style="color:var(--orange)">Carton (crt)</small>
+                </div>
+                <div>
+                  <input type="number" id="inHiPcs"
+                    style="font-size:18px;padding:12px 16px;border:2px solid rgba(240,136,62,.55);background:var(--surface2);color:var(--orange);border-radius:8px;width:100%;text-align:center"
+                    min="0" step="1" placeholder="0" oninput="recalc()" autocomplete="off" inputmode="numeric">
+                  <small style="color:var(--orange)">Pcs</small>
+                </div>
+              </div>
+            </div>
+
+            <!-- Ringkasan otomatis -->
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px">
+              <div class="statBox"><div class="statLabel">Hari Ini (tk)</div><div class="statVal green" id="sdHi">0</div></div>
+              <div class="statBox" style="border-color:rgba(63,185,80,.3)"><div class="statLabel" style="color:var(--green)">Hari Ini (Rp)</div><div class="statVal green" id="sdHiRp">Rp 0</div></div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px">
+              <div class="statBox"><div class="statLabel">MTD (tk)</div><div class="statVal" id="sdMtd">0</div></div>
+              <div class="statBox" style="border-color:rgba(63,185,80,.3)"><div class="statLabel" style="color:var(--green)">MTD (Rp)</div><div class="statVal green" id="sdMtdRp">Rp 0</div></div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px">
+              <div class="statBox" style="border-color:rgba(240,136,62,.35)"><div class="statLabel" style="color:var(--orange)">Hari Ini (crt-pcs)</div><div class="statVal orange" id="sdHiCrt">(0-0)</div></div>
+              <div class="statBox" style="border-color:rgba(240,136,62,.35)"><div class="statLabel" style="color:var(--orange)">MTD (crt-pcs)</div><div class="statVal orange" id="sdMtdCrt">(0-0)</div></div>
+            </div>
+            <div class="statBox" style="margin-bottom:16px">
+              <div class="statLabel">Pencapaian</div>
+              <div class="statVal orange" id="sdPct">0%</div>
+            </div>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+              <button class="btn btn-green" style="flex:1" onclick="submitLaporan()">Simpan Laporan</button>
+              <button class="btn btn-ghost" onclick="resetInput()">Reset</button>
+            </div>
+          </div>
+
+          <div id="noItemMsg" class="alert alert-err" style="display:none">
+            Tidak ada item untuk tanggal ini.
+          </div>
+        </div>
+
+        <!-- Tombol Generate — selalu tampil, generate semua produk sekaligus -->
+        <div class="card">
+          <div class="cardTitle">Generate Laporan</div>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:14px">
+            Isi laporan semua produk terlebih dahulu, lalu generate untuk membuat rekap lengkap.
+          </p>
+          <button class="btn btn-copy btn-full" onclick="genLaporanSales()">
+            Generate Laporan (Copy &amp; Kirim WA)
+          </button>
+        </div>
+      </div>
+
+      <div id="paneSalesHistory" class="tabPane">
+        <div class="card">
+          <div class="cardTitle">📅 Riwayat Laporan</div>
+          <div id="salesHistory"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUPERVISOR DASHBOARD -->
+    <div id="dashSuper" style="display:none">
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab(this,'paneDataMaster')">📋 Data Master</button>
+        <button class="tab" onclick="switchTab(this,'paneTargetSales')">🎯 Target Salesman</button>
+        <button class="tab" onclick="switchTab(this,'paneKelolaSales')">👥 Kelola Salesman</button>
+        <button class="tab" onclick="switchTab(this,'paneLaporan')">📊 Laporan</button>
+        <button class="tab" onclick="switchTab(this,'paneSettings')">⚙️ Pengaturan</button>
+      </div>
+
+      <!-- DATA MASTER -->
+      <div id="paneDataMaster" class="tabPane active">
+        <div class="card">
+          <div class="cardTitle">📋 Master Item &amp; Periode</div>
+          <div class="alert alert-info" style="margin-bottom:16px">
+            ℹ️ Salesman dapat input laporan untuk <strong>semua tanggal dalam rentang Periode Awal s/d Periode Akhir</strong>.
+          </div>
+          <div class="grid2">
+            <div class="fGroup">
+              <label>Tanggal Periode Awal</label>
+              <input type="date" id="mPeriodStart">
+              <small>Tanggal pertama salesman bisa input</small>
+            </div>
+            <div class="fGroup">
+              <label>Tanggal Periode Akhir</label>
+              <input type="date" id="mPeriodEnd">
+              <small>Tanggal terakhir salesman bisa input</small>
+            </div>
+          </div>
+          <hr class="divider">
+          <div class="grid2">
+            <div class="fGroup">
+              <label>Nama Item</label>
+              <input type="text" id="mItemName" placeholder="Contoh: TS490">
+            </div>
+            <div class="fGroup">
+              <label>Tanggal Berlaku Item</label>
+              <input type="date" id="mItemDate">
+              <small>Tanggal referensi item (informasi saja)</small>
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="addItem()">➕ Tambah Item</button>
+          <hr class="divider">
+          <div id="itemList"></div>
+        </div>
+      </div>
+
+      <!-- TARGET SALESMAN -->
+      <div id="paneTargetSales" class="tabPane">
+        <div class="card">
+          <div class="cardTitle">🎯 Target Per Salesman Per Item</div>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:20px">
+            Isi target masing-masing salesman lalu klik <strong style="color:var(--green)">💾 Simpan</strong>.
+          </p>
+          <div id="targetContainer"></div>
+        </div>
+      </div>
+
+      <!-- KELOLA SALESMAN -->
+      <div id="paneKelolaSales" class="tabPane">
+        <div class="card">
+          <div class="cardTitle">👥 Kelola Salesman</div>
+          <div class="alert alert-info" style="margin-bottom:16px">
+            Password login salesman: <strong id="defaultPwdShow" style="color:var(--green)">—</strong>
+            &nbsp;(ubah di tab ⚙️ Pengaturan)
+          </div>
+          <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap">
+            <input type="text" id="inNewCode" placeholder="Contoh: S022"
+              style="flex:1;min-width:120px;padding:10px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:14px">
+            <button class="btn btn-primary" onclick="addSalesman()">➕ Tambah</button>
+          </div>
+          <div class="chips" id="salesmanChips"></div>
+        </div>
+      </div>
+
+      <!-- LAPORAN -->
+      <div id="paneLaporan" class="tabPane">
+        <div class="card">
+          <div class="cardTitle">📊 Monitor Laporan</div>
+          <div class="grid2" style="margin-bottom:16px">
+            <div class="fGroup">
+              <label>Filter Tanggal</label>
+              <input type="date" id="rDate" onchange="loadReport()">
+            </div>
+            <div class="fGroup">
+              <label>Filter Salesman</label>
+              <select id="rSales" onchange="loadReport()">
+                <option value="">Semua Salesman</option>
+              </select>
+            </div>
+          </div>
+          <div id="reportTable"></div>
+          <div style="margin-top:16px">
+            <button class="btn btn-copy btn-full" onclick="genRingkasanSuper()">
+              Generate Ringkasan (Copy &amp; Kirim WA)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PENGATURAN -->
+      <div id="paneSettings" class="tabPane">
+        <div class="card">
+          <div class="cardTitle">🛡️ Ganti Password Supervisor</div>
+          <div class="fGroup"><label>Password Lama</label>
+            <input type="password" id="setPwdOld" placeholder="Password saat ini"></div>
+          <div class="fGroup"><label>Password Baru</label>
+            <input type="password" id="setPwdNew" placeholder="Minimal 4 karakter"></div>
+          <div class="fGroup"><label>Konfirmasi Password Baru</label>
+            <input type="password" id="setPwdConfirm" placeholder="Ulangi password baru"></div>
+          <div id="pwdMsg"></div>
+          <button class="btn btn-primary" onclick="changePwd()">🔒 Simpan Password Supervisor</button>
+          <p style="font-size:11px;color:var(--muted);margin-top:8px">Default: <strong>supervisor123</strong></p>
+        </div>
+
+        <div class="card">
+          <div class="cardTitle">👤 Password Login Salesman</div>
+          <div class="fGroup">
+            <label>Password untuk Semua Salesman</label>
+            <input type="text" id="setSalesPwd" placeholder="Contoh: salesman123">
+            <small>Satu password berlaku untuk semua kode salesman</small>
+          </div>
+          <div id="salesPwdMsg"></div>
+          <button class="btn btn-primary" onclick="changeSalesPwd()">🔒 Simpan Password Salesman</button>
+          <p style="font-size:11px;color:var(--muted);margin-top:8px">Default: <strong>salesman123</strong></p>
+        </div>
+
+        <div class="card" style="display:none">
+          <div class="cardTitle">🗄️ Google Sheets Sync</div>
+          <div class="fGroup"><label>Sheet ID</label>
+            <input type="text" id="setSheetId" placeholder="Dari URL /spreadsheets/d/SHEET_ID/edit">
+          </div>
+          <div class="fGroup"><label>Apps Script URL</label>
+            <input type="text" id="setScriptUrl" placeholder="https://script.google.com/macros/s/.../exec">
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-primary" onclick="saveGSheets()">💾 Simpan</button>
+            <button class="btn btn-ghost" onclick="testKoneksi()">🔗 Test</button>
+            <button class="btn btn-ghost" onclick="syncAllNow()">☁️ Sync Sekarang</button>
+          </div>
+          <div id="syncStatus" style="margin-top:12px"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const KEY='efg_demo_distribusi_v1';
+let D={},ME=null;
+
+function load(){
+  const s=localStorage.getItem(KEY);
+  D=s?JSON.parse(s):{
+    pwd:'supervisor123',salesPwd:'salesman123',superUser:'SPV',
+    sheetId:'',scriptUrl:'',
+    salesman:['S001','S002','S003','S004','S005','S006','S007'],
+    items:[],periodStart:'',periodEnd:'',
+    targets:{},reports:[]
+  };
+  if(!D.salesPwd) D.salesPwd='salesman123';
+  if(!D.superUser) D.superUser='SPV';
+  if(!D.targetsCrt) D.targetsCrt={};
+  if(!D.targetsIsi) D.targetsIsi={};
+  if(!D.targetsRp) D.targetsRp={};
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(D));}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+
+function toast(msg,type='ok'){
+  const el=document.createElement('div');
+  el.className='toastItem '+(type==='err'?'err':'ok');
+  el.textContent=(type==='err'?'❌ ':'✅ ')+msg;
+  document.getElementById('toast').appendChild(el);
+  setTimeout(()=>el.remove(),3000);
+}
+
+// ── MODAL ──
+function showModal(title,text){
+  document.getElementById('modalTitle').textContent=title;
+  document.getElementById('modalText').value=text;
+  document.getElementById('modalOverlay').classList.add('show');
+}
+function closeModal(){document.getElementById('modalOverlay').classList.remove('show');}
+function copyModal(){
+  const ta=document.getElementById('modalText');
+  ta.select();
+  try{
+    document.execCommand('copy');
+    toast('Teks berhasil di-copy! Paste ke WhatsApp.');
+  }catch(e){
+    navigator.clipboard.writeText(ta.value).then(()=>toast('Teks berhasil di-copy!'));
+  }
+}
+document.getElementById('modalOverlay').addEventListener('click',function(e){if(e.target===this)closeModal();});
+
+// ── LOGIN ──
+function pickRole(r){
+  document.getElementById('formSales').style.display=r==='salesman'?'block':'none';
+  document.getElementById('formSuper').style.display=r==='supervisor'?'block':'none';
+  document.getElementById('btnRoleSales').className='roleBtn'+(r==='salesman'?' active':'');
+  document.getElementById('btnRoleSuper').className='roleBtn'+(r==='supervisor'?' active':'');
+  document.getElementById('errLogin').innerHTML='';
+}
+function errLogin(m){document.getElementById('errLogin').innerHTML=`<div class="alert alert-err">❌ ${m}</div>`;}
+
+function doLoginSales(){
+  const code=document.getElementById('selCode').value;
+  const pwd=document.getElementById('salesPwd').value;
+  if(!code) return errLogin('Pilih kode salesman');
+  if(!pwd)  return errLogin('Masukkan password');
+  if(pwd!==D.salesPwd) return errLogin('Password salah');
+  ME={role:'salesman',code};
+  showApp();
+}
+function doLoginSuper(){
+  const user=document.getElementById('inUser').value.trim();
+  const pwd=document.getElementById('inPass').value;
+  if(user.toUpperCase()!==(D.superUser||'SPV').toUpperCase()) return errLogin('Username salah');
+  if(pwd!==D.pwd) return errLogin('Password salah');
+  ME={role:'supervisor'};
+  showApp();
+}
+function doLogout(){
+  if(!confirm('Logout?')) return;
+  ME=null;
+  document.getElementById('app').style.display='none';
+  document.getElementById('loginWrap').style.display='flex';
+  document.getElementById('inPass').value='';
+  document.getElementById('salesPwd').value='';
+  document.getElementById('errLogin').innerHTML='';
+}
+
+// ── SHOW APP ──
+function showApp(){
+  document.getElementById('loginWrap').style.display='none';
+  document.getElementById('app').style.display='flex';
+  if(ME.role==='salesman'){
+    document.getElementById('topBadge').className='badge';
+    document.getElementById('topBadge').textContent='SALESMAN';
+    document.getElementById('topUser').textContent=ME.code;
+    document.getElementById('dashSales').style.display='block';
+    document.getElementById('dashSuper').style.display='none';
+    document.getElementById('inDate').valueAsDate=new Date();
+    onDateChange();
+  } else {
+    document.getElementById('topBadge').className='badge badge-spv';
+    document.getElementById('topBadge').textContent='SUPERVISOR';
+    document.getElementById('topUser').textContent=D.superUser||'SPV';
+    document.getElementById('dashSales').style.display='none';
+    document.getElementById('dashSuper').style.display='block';
+    initSuper();
+  }
+}
+
+// ── TAB ──
+function switchTab(btn,paneId){
+  const wrap=btn.closest('.tabs').parentElement;
+  wrap.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  wrap.querySelectorAll('.tabPane').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(paneId).classList.add('active');
+  if(paneId==='paneTargetSales') renderTargetSettings();
+  if(paneId==='paneLaporan') loadReport();
+  if(paneId==='paneKelolaSales') renderChips();
+  if(paneId==='paneDataMaster') renderItemList();
+  if(paneId==='paneSalesHistory') renderSalesHistory();
+  if(paneId==='paneSettings') initSettings();
+}
+
+// ── SALESMAN INPUT ──
+function onDateChange(){
+  const date=document.getElementById('inDate').value;
+  const ps=D.periodStart, pe=D.periodEnd;
+
+  // FIX UTAMA: item tampil untuk semua tanggal dalam rentang periode
+  let items=[];
+  if(ps && pe){
+    if(date>=ps && date<=pe) items=D.items;
+  } else {
+    items=D.items.filter(i=>i.date===date); // fallback lama
+  }
+
+  const sel=document.getElementById('inItem');
+  sel.innerHTML='<option value="">-- Pilih Item --</option>';
+  items.forEach(i=>{
+    const o=document.createElement('option');
+    o.value=i.id; o.textContent=i.name; sel.appendChild(o);
+  });
+  document.getElementById('inputDetail').style.display='none';
+
+  if(items.length===0){
+    let msg='⚠️ Tidak ada item untuk tanggal ini. Hubungi Supervisor.';
+    if(ps&&pe&&(date<ps||date>pe))
+      msg=`⚠️ Tanggal di luar periode (${fmtDate(ps)} s/d ${fmtDate(pe)}).`;
+    const el=document.getElementById('noItemMsg');
+    el.innerHTML=msg; el.style.display='flex';
+  } else {
+    document.getElementById('noItemMsg').style.display='none';
+  }
+}
+
+function onItemChange(){
+  const itemId=document.getElementById('inItem').value;
+  if(!itemId){document.getElementById('inputDetail').style.display='none';return;}
+  document.getElementById('inputDetail').style.display='block';
+  document.getElementById('noItemMsg').style.display='none';
+  const date=document.getElementById('inDate').value;
+  const ex=D.reports.find(r=>r.code===ME.code&&r.itemId===itemId&&r.date===date);
+  document.getElementById('inHi').value    = ex ? ex.hi : '';
+  document.getElementById('inHiRp').value  = ex ? (ex.hiRp||'') : '';
+  document.getElementById('inHiCrt').value = ex ? (ex.hiCrt||'') : '';
+  document.getElementById('inHiPcs').value = ex ? (ex.hiPcs||'') : '';
+  recalc();
+  setTimeout(()=>document.getElementById('inHi').focus(),100);
+}
+
+function getMyTarget(itemId){return parseFloat(D.targets[ME.code+'_'+itemId])||0;}
+function getMyTargetRp(itemId){return parseFloat(D.targetsRp?.[ME.code+'_'+itemId])||0;}
+
+function getMTD(itemId,currentDate){
+  return D.reports.filter(r=>
+    r.code===ME.code&&r.itemId===itemId&&
+    r.date>=(D.periodStart||'')&&r.date<currentDate
+  ).reduce((s,r)=>s+(r.hi||0),0);
+}
+function getMTDRp(itemId,currentDate){
+  return D.reports.filter(r=>
+    r.code===ME.code&&r.itemId===itemId&&
+    r.date>=(D.periodStart||'')&&r.date<currentDate
+  ).reduce((s,r)=>s+(r.hiRp||0),0);
+}
+
+function recalc(){
+  const itemId=document.getElementById('inItem').value;
+  if(!itemId) return;
+  const hi       = parseFloat(document.getElementById('inHi').value)||0;
+  const hiRp     = parseFloat(document.getElementById('inHiRp').value)||0;
+  const hiCrt    = parseFloat(document.getElementById('inHiCrt').value)||0;
+  const hiPcs    = parseFloat(document.getElementById('inHiPcs').value)||0;
+  const target   = getMyTarget(itemId);
+  const targetRp = getMyTargetRp(itemId);
+  const targetCrt= getMyTargetCrt(itemId);
+  const isi      = getMyIsi(itemId);
+  const date     = document.getElementById('inDate').value;
+  const mtd      = getMTD(itemId,date)+hi;
+  const mtdRp    = getMTDRp(itemId,date)+hiRp;
+  const prev     = getMTDCP(itemId,date);
+  const hiCP     = normCP(hiCrt,hiPcs,isi);
+  const mtdCP    = normCP(prev.crt+hiCrt,prev.pcs+hiPcs,isi);
+  const pct      = target>0?(mtd/target*100).toFixed(1):0;
+
+  document.getElementById('sdTarget').textContent   = target.toLocaleString('id-ID');
+  document.getElementById('sdTargetRp').textContent = targetRp>0?'Rp '+fmtRp(targetRp):'Rp 0';
+  document.getElementById('sdTargetCrt').textContent= targetCrt>0
+    ? targetCrt.toLocaleString('id-ID')+' crt'+(isi>0?' (isi '+isi+' pcs)':'')
+    : '0 crt';
+  document.getElementById('sdHi').textContent       = hi.toLocaleString('id-ID');
+  document.getElementById('sdHiRp').textContent     = 'Rp '+fmtRp(hiRp);
+  document.getElementById('sdHiCrt').textContent    = fmtCP(hiCP);
+  document.getElementById('sdMtd').textContent      = mtd.toLocaleString('id-ID');
+  document.getElementById('sdMtdRp').textContent    = 'Rp '+fmtRp(mtdRp);
+  document.getElementById('sdMtdCrt').textContent   = fmtCP(mtdCP);
+  document.getElementById('sdPct').textContent      = pct+'%';
+}
+
+function submitLaporan(){
+  const date  = document.getElementById('inDate').value;
+  const itemId= document.getElementById('inItem').value;
+  const hi    = parseFloat(document.getElementById('inHi').value)||0;
+  const hiRp  = parseFloat(document.getElementById('inHiRp').value)||0;
+  if(!itemId) return toast('Pilih item dulu','err');
+  // pcs yang melebihi isi per carton otomatis dikonversi ke carton
+  const n = normCP(document.getElementById('inHiCrt').value, document.getElementById('inHiPcs').value, getMyIsi(itemId));
+  const idx=D.reports.findIndex(r=>r.code===ME.code&&r.itemId===itemId&&r.date===date);
+  if(idx>=0){
+    D.reports[idx].hi=hi; D.reports[idx].hiRp=hiRp;
+    D.reports[idx].hiCrt=n.crt; D.reports[idx].hiPcs=n.pcs;
+    D.reports[idx].ts=Date.now();
+  } else {
+    D.reports.push({id:uid(),code:ME.code,itemId,date,hi,hiRp,hiCrt:n.crt,hiPcs:n.pcs,ts:Date.now()});
+  }
+  save();
+  document.getElementById('inHiCrt').value=n.crt||'';
+  document.getElementById('inHiPcs').value=n.pcs||'';
+  recalc(); toast('Laporan tersimpan!'); autoSync();
+}
+
+function resetInput(){
+  document.getElementById('inHi').value='';
+  document.getElementById('inHiRp').value='';
+  document.getElementById('inHiCrt').value='';
+  document.getElementById('inHiPcs').value='';
+  recalc();
+}
+
+function genLaporanSales(){
+  const date=document.getElementById('inDate').value;
+  const repsHariIni=D.reports.filter(r=>r.code===ME.code&&r.date===date);
+  if(!repsHariIni.length){
+    toast('Submit laporan dulu sebelum generate','err'); return;
+  }
+
+  const sep='='.repeat(32);
+  const sep2='-'.repeat(32);
+
+  let msg=`LAPORAN DISTRIBUSI/REDISTRIBUSI/PRODUK DRIVE\n`;
+  msg+=`Tanggal  : ${fmtDateLong(date)}\n`;
+  msg+=`Salesman : ${ME.code}\n`;
+  msg+=`${sep}\n`;
+
+  repsHariIni.forEach(r=>{
+    const item     = D.items.find(i=>i.id===r.itemId);
+    const target   = getMyTarget(r.itemId);
+    const targetRp = getMyTargetRp(r.itemId);
+    const targetCrt= getMyTargetCrt(r.itemId);
+    const isi      = getMyIsi(r.itemId);
+    const mtdTk    = getMTD(r.itemId, date) + (r.hi||0);
+    const mtdRp    = getMTDRp(r.itemId, date) + (r.hiRp||0);
+    const prev     = getMTDCP(r.itemId, date);
+    const hiCP     = normCP(r.hiCrt,r.hiPcs,isi);
+    const mtdCP    = normCP(prev.crt+(r.hiCrt||0),prev.pcs+(r.hiPcs||0),isi);
+    const pct      = target>0?(mtdTk/target*100).toFixed(1):'0.0';
+    const pakaiCrt = targetCrt>0||hiCP.crt>0||hiCP.pcs>0||mtdCP.crt>0||mtdCP.pcs>0;
+
+    msg+=`\n${item?.name||'-'}\n`;
+    msg+=`${sep2}\n`;
+    msg+=`- Target  : ${target.toLocaleString('id-ID')} tk\n`;
+    if(targetRp>0) msg+=`- Target  : Rp ${fmtRp(targetRp)}\n`;
+    if(targetCrt>0) msg+=`- Target  : ${targetCrt.toLocaleString('id-ID')} crt\n`;
+    msg+=`- Hi      : ${(r.hi||0).toLocaleString('id-ID')} tk\n`;
+    msg+=`- Hi      : Rp ${fmtRp(r.hiRp||0)}\n`;
+    if(pakaiCrt) msg+=`- Hi      : ${fmtCP(hiCP)}\n`;
+    msg+=`- MTD     : ${mtdTk.toLocaleString('id-ID')} tk\n`;
+    msg+=`- MTD     : Rp ${fmtRp(mtdRp)}\n`;
+    if(pakaiCrt) msg+=`- MTD     : ${fmtCP(mtdCP)}\n`;
+    msg+=`- ${pct}%\n`;
+    msg+=`${sep2}\n`;
+  });
+
+  msg+=`Waktu: ${new Date().toLocaleTimeString('id-ID')}`;
+
+  showModal('Laporan '+ME.code+' — '+fmtDate(date), msg);
+}
+
+function renderSalesHistory(){
+  const reps=D.reports.filter(r=>r.code===ME.code).sort((a,b)=>b.date.localeCompare(a.date));
+  const el=document.getElementById('salesHistory');
+  if(!reps.length){el.innerHTML='<div class="empty"><div class="emptyIcon">📭</div>Belum ada laporan</div>';return;}
+  let h='<div class="tableWrap"><table><thead><tr><th>Tanggal</th><th>Item</th><th>Target tk</th><th>Hi (tk)</th><th>Hi (Rp)</th><th>Hi (crt-pcs)</th><th>Aksi</th></tr></thead><tbody>';
+  reps.forEach(r=>{
+    const item  =D.items.find(i=>i.id===r.itemId);
+    const target=parseFloat(D.targets[r.code+'_'+r.itemId])||0;
+    const hiRp  =r.hiRp||0;
+    const cp    =normCP(r.hiCrt,r.hiPcs,getIsiFor(r.code,r.itemId));
+    h+=`<tr>
+      <td>${r.date}</td>
+      <td>${item?.name||'-'}</td>
+      <td class="tdAccent">${target}</td>
+      <td class="tdGreen">${r.hi}</td>
+      <td style="color:var(--green)">${hiRp>0?'Rp '+fmtRp(hiRp):'-'}</td>
+      <td style="color:var(--orange)">${(r.hiCrt||r.hiPcs)?fmtCP(cp):'-'}</td>
+      <td><button class="btn btn-red" onclick="delReport('${r.id}')">🗑️</button></td>
+    </tr>`;
+  });
+  h+='</tbody></table></div>';
+  el.innerHTML=h;
+}
+
+function delReport(id){
+  if(!confirm('Hapus laporan ini?')) return;
+  D.reports=D.reports.filter(r=>r.id!==id);
+  save();toast('Laporan dihapus');renderSalesHistory();
+}
+
+// ── SUPERVISOR ──
+function initSuper(){
+  renderItemList();renderChips();updateSalesFilter();
+  document.getElementById('rDate').valueAsDate=new Date();
+  loadReport();
+  document.getElementById('mPeriodStart').value=D.periodStart||new Date().toISOString().slice(0,7)+'-01';
+  document.getElementById('mPeriodEnd').value=D.periodEnd||new Date(new Date().getFullYear(),new Date().getMonth()+1,0).toISOString().split('T')[0];
+  document.getElementById('mItemDate').valueAsDate=new Date();
+  document.getElementById('defaultPwdShow').textContent=D.salesPwd||'salesman123';
+}
+
+function addItem(){
+  const name=document.getElementById('mItemName').value.trim();
+  const date=document.getElementById('mItemDate').value;
+  const ps=document.getElementById('mPeriodStart').value;
+  const pe=document.getElementById('mPeriodEnd').value;
+  if(!name||!date) return toast('Isi nama item & tanggal berlaku','err');
+  if(!ps||!pe) return toast('Isi tanggal periode awal & akhir','err');
+  if(ps>pe) return toast('Periode awal tidak boleh melebihi periode akhir','err');
+  D.items.push({id:uid(),name,date});
+  D.periodStart=ps; D.periodEnd=pe;
+  save();toast('Item ditambahkan!');
+  document.getElementById('mItemName').value='';
+  renderItemList();renderTargetSettings();
+}
+
+function renderItemList(){
+  const el=document.getElementById('itemList');
+  if(!D.items.length){el.innerHTML='<div class="empty"><div class="emptyIcon">📋</div>Belum ada item</div>';return;}
+  const ps=D.periodStart,pe=D.periodEnd;
+  let h='';
+  if(ps&&pe) h+=`<div class="alert alert-info" style="margin-bottom:12px">📅 Periode aktif: <strong>${fmtDate(ps)}</strong> s/d <strong>${fmtDate(pe)}</strong></div>`;
+  h+='<div class="tableWrap"><table><thead><tr><th>Tgl Berlaku</th><th>Nama Item</th><th>Aksi</th></tr></thead><tbody>';
+  D.items.forEach(i=>{
+    h+=`<tr><td>${fmtDate(i.date)}</td><td>${i.name}</td>
+      <td><button class="btn btn-red" onclick="delItem('${i.id}')">🗑️ Hapus</button></td></tr>`;
+  });
+  h+='</tbody></table></div>';
+  el.innerHTML=h;
+}
+
+function delItem(id){
+  if(!confirm('Hapus item ini?')) return;
+  D.items=D.items.filter(i=>i.id!==id);
+  save();toast('Item dihapus');renderItemList();renderTargetSettings();
+}
+
+function renderTargetSettings(){
+  const el=document.getElementById('targetContainer');
+  if(!D.items.length){el.innerHTML='<div class="alert alert-err">⚠️ Buat item master dulu di tab <strong>Data Master</strong></div>';return;}
+  if(!D.salesman.length){el.innerHTML='<div class="alert alert-err">⚠️ Tambah salesman dulu di tab <strong>Kelola Salesman</strong></div>';return;}
+  let h='';
+  D.items.forEach(item=>{
+    h+=`<div style="margin-bottom:28px">
+      <div style="padding:8px 12px;background:var(--surface2);border-radius:6px;border-left:3px solid var(--accent);margin-bottom:10px">
+        <strong>📦 ${item.name}</strong>
+        <span style="color:var(--muted);font-size:12px"> · Berlaku: ${fmtDate(item.date)}</span>
+      </div>`;
+    D.salesman.forEach(code=>{
+      const key   = code+'_'+item.id;
+      const valTk = D.targets[key]||'';
+      const valRp = D.targetsRp?(D.targetsRp[key]||''):'';
+      const valCrt= D.targetsCrt?(D.targetsCrt[key]||''):'';
+      const valIsi= D.targetsIsi?(D.targetsIsi[key]||''):'';
+      h+=`<div class="tsCard">
+        <div class="tsCardHead"><div class="tsCode">${code}</div></div>
+        <div class="tsGrid">
+          <div><label>Target (tk)</label>
+            <input class="tsInput" type="number" id="t_${key}" value="${valTk}" placeholder="tk" min="0" step="0.1" inputmode="decimal"></div>
+          <div><label style="color:var(--green)">Target (Rp)</label>
+            <input class="tsInputRp" type="number" id="r_${key}" value="${valRp}" placeholder="Rp" min="0" step="1000" inputmode="decimal"></div>
+          <div><label style="color:var(--orange)">Target (Carton)</label>
+            <input class="tsInputCrt" type="number" id="c_${key}" value="${valCrt}" placeholder="Carton" min="0" step="1" inputmode="decimal"></div>
+          <div><label style="color:var(--orange)">Isi per Carton (pcs)</label>
+            <input class="tsInputCrt" type="number" id="i_${key}" value="${valIsi}" placeholder="Pcs / carton" min="1" step="1" inputmode="numeric"></div>
+        </div>
+        <button class="btn btn-green" style="width:100%;padding:9px 10px;font-size:13px"
+          onclick="saveTarget('${key}','${code}','${item.id}','${item.name}')">Simpan ${code}</button>
+      </div>`;
+    });
+    h+=`<button class="btn btn-ghost" style="font-size:12px;padding:7px 14px;margin-top:6px"
+      onclick="saveAllForItem('${item.id}')">Simpan Semua ${item.name}</button></div>`;
+  });
+  el.innerHTML=h;
+}
+
+function saveTarget(key,code,itemId,itemName){
+  const valTk = parseFloat(document.getElementById('t_'+key).value);
+  const valRp = parseFloat(document.getElementById('r_'+key).value);
+  const valCrt= parseFloat(document.getElementById('c_'+key).value);
+  const valIsi= parseFloat(document.getElementById('i_'+key).value);
+  if(isNaN(valTk)||valTk<0){toast('Nilai tk tidak valid','err');return;}
+  if(valCrt>0 && !(valIsi>0)){toast('Isi per carton (pcs) wajib diisi untuk target carton','err');return;}
+  if(!D.targetsRp) D.targetsRp={};
+  if(!D.targetsCrt) D.targetsCrt={};
+  if(!D.targetsIsi) D.targetsIsi={};
+  D.targets[key]=valTk;
+  if(!isNaN(valRp)&&valRp>=0) D.targetsRp[key]=valRp;
+  if(!isNaN(valCrt)&&valCrt>=0) D.targetsCrt[key]=valCrt;
+  if(valIsi>0) D.targetsIsi[key]=valIsi;
+  save();
+  const rpStr = (!isNaN(valRp)&&valRp>0) ? ' | Rp '+fmtRp(valRp) : '';
+  const crtStr= (valCrt>0) ? ' | '+valCrt+' crt (isi '+valIsi+')' : '';
+  toast(`${code} - ${itemName}: ${valTk} tk${rpStr}${crtStr}`);
+  if(D.scriptUrl) postToSheets('sync_target',D).catch(()=>{});
+}
+
+function saveAllForItem(itemId){
+  const item=D.items.find(i=>i.id===itemId);
+  if(!D.targetsRp) D.targetsRp={};
+  if(!D.targetsCrt) D.targetsCrt={};
+  if(!D.targetsIsi) D.targetsIsi={};
+  let count=0; const noIsi=[];
+  D.salesman.forEach(code=>{
+    const key=code+'_'+itemId;
+    const elTk=document.getElementById('t_'+key);
+    if(!elTk) return;
+    const vTk =parseFloat(elTk.value);
+    const vRp =parseFloat(document.getElementById('r_'+key)?.value);
+    const vCrt=parseFloat(document.getElementById('c_'+key)?.value);
+    const vIsi=parseFloat(document.getElementById('i_'+key)?.value);
+    if(vCrt>0 && !(vIsi>0)){ noIsi.push(code); return; }
+    if(!isNaN(vTk)&&vTk>=0){ D.targets[key]=vTk; count++; }
+    if(!isNaN(vRp)&&vRp>=0) D.targetsRp[key]=vRp;
+    if(!isNaN(vCrt)&&vCrt>=0) D.targetsCrt[key]=vCrt;
+    if(vIsi>0) D.targetsIsi[key]=vIsi;
+  });
+  save();
+  if(noIsi.length) toast('Isi per carton belum diisi: '+noIsi.join(', '),'err');
+  else toast(`${count} target ${item?.name} disimpan!`);
+  if(D.scriptUrl) postToSheets('sync_target',D).catch(()=>{});
+}
+
+function addSalesman(){
+  const code=document.getElementById('inNewCode').value.trim().toUpperCase();
+  if(!code) return toast('Isi kode salesman','err');
+  if(D.salesman.includes(code)) return toast('Kode sudah ada','err');
+  D.salesman.push(code);D.salesman.sort();save();
+  toast(`${code} ditambahkan`);
+  document.getElementById('inNewCode').value='';
+  renderChips();updateSalesFilter();renderTargetSettings();buildLoginSelect();
+}
+
+function renderChips(){
+  document.getElementById('salesmanChips').innerHTML=D.salesman.map(c=>`
+    <div class="chip"><span>${c}</span>
+      <button onclick="removeSalesman('${c}')"
+        style="background:none;border:none;color:var(--red);cursor:pointer;font-size:16px;padding:0;line-height:1">×</button>
+    </div>`).join('');
+}
+
+function removeSalesman(code){
+  if(!confirm(`Hapus salesman ${code}?`)) return;
+  D.salesman=D.salesman.filter(c=>c!==code);save();
+  toast(`${code} dihapus`);
+  renderChips();updateSalesFilter();renderTargetSettings();buildLoginSelect();
+}
+
+function updateSalesFilter(){
+  const sel=document.getElementById('rSales'),cur=sel.value;
+  sel.innerHTML='<option value="">Semua Salesman</option>';
+  D.salesman.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;sel.appendChild(o);});
+  if(cur) sel.value=cur;
+}
+
+function loadReport(){
+  const date=document.getElementById('rDate').value;
+  const code=document.getElementById('rSales').value;
+  let reps=D.reports.filter(r=>r.date===date);
+  if(code) reps=reps.filter(r=>r.code===code);
+  const el=document.getElementById('reportTable');
+  if(!reps.length){el.innerHTML='<div class="empty"><div class="emptyIcon">📭</div>Tidak ada laporan</div>';return;}
+  let h='<div class="tableWrap"><table><thead><tr><th>Salesman</th><th>Item</th><th>Target tk</th><th>Hi (tk)</th><th>Hi (Rp)</th><th>Hi (crt-pcs)</th><th>Pct</th><th>Waktu</th></tr></thead><tbody>';
+  reps.forEach(r=>{
+    const item  =D.items.find(i=>i.id===r.itemId);
+    const target=parseFloat(D.targets[r.code+'_'+r.itemId])||0;
+    const pct   =target>0?(r.hi/target*100).toFixed(1):'0.0';
+    const time  =r.ts?new Date(r.ts).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}):'-';
+    const hiRp  =r.hiRp||0;
+    const cp    =normCP(r.hiCrt,r.hiPcs,getIsiFor(r.code,r.itemId));
+    h+=`<tr>
+      <td class="tdAccent">${r.code}</td>
+      <td>${item?.name||'-'}</td>
+      <td>${target}</td>
+      <td class="tdGreen">${r.hi}</td>
+      <td style="color:var(--green)">${hiRp>0?'Rp '+fmtRp(hiRp):'-'}</td>
+      <td style="color:var(--orange)">${(r.hiCrt||r.hiPcs)?fmtCP(cp):'-'}</td>
+      <td class="tdGreen">${pct}%</td>
+      <td style="color:var(--muted)">${time}</td>
+    </tr>`;
+  });
+  h+='</tbody></table></div>';
+  el.innerHTML=h;
+}
+
+function genRingkasanSuper(){
+  const date=document.getElementById('rDate').value;
+  const ps=D.periodStart||date, pe=D.periodEnd||date;
+  const allReps=D.reports.filter(r=>r.date>=ps&&r.date<=pe);
+  if(!allReps.length){toast('Tidak ada laporan dalam periode ini','err');return;}
+
+  const sep='='.repeat(32);
+  const sep2='-'.repeat(32);
+
+  let msg=`LAPORAN DISTRIBUSI/REDISTRIBUSI/PRODUK DRIVE\n`;
+  msg+=`Tanggal    : ${fmtDateLong(date)}\n`;
+  msg+=`Supervisor : ${D.superUser||'SPV'}\n`;
+  msg+=`${sep}\n`;
+
+  const perItem={};
+  allReps.forEach(r=>{
+    if(!perItem[r.itemId]){
+      const it=D.items.find(i=>i.id===r.itemId);
+      perItem[r.itemId]={id:r.itemId,name:it?.name||'-',reps:[]};
+    }
+    perItem[r.itemId].reps.push(r);
+  });
+
+  const sum=(arr,f)=>arr.reduce((s,r)=>s+(r[f]||0),0);
+
+  Object.values(perItem).forEach(item=>{
+    // target dihitung sekali per salesman (bukan per laporan)
+    const codes=[...new Set(item.reps.map(r=>r.code))];
+    const tgt=(map)=>codes.reduce((s,c)=>s+(parseFloat(map?.[c+'_'+item.id])||0),0);
+    const totalTarget=tgt(D.targets);
+    const totalRp    =tgt(D.targetsRp);
+    const totalCrt   =tgt(D.targetsCrt);
+
+    const mtdReps=item.reps.filter(r=>r.date<=date);
+    const hiReps =item.reps.filter(r=>r.date===date);
+    const mtd=sum(mtdReps,'hi'), mtdRp=sum(mtdReps,'hiRp');
+    const hi =sum(hiReps,'hi'),  hiRp =sum(hiReps,'hiRp');
+    const pct=totalTarget>0?(mtd/totalTarget*100).toFixed(1):'0.0';
+
+    // carton-pcs: konversi ke total pcs per salesman (isi masing-masing), lalu kembalikan ke crt-pcs
+    const refIsi=getRefIsi(item.id);
+    const aggCP=(arr)=>{
+      let c=0,p=0,tp=0;
+      arr.forEach(r=>{
+        const isi=getIsiFor(r.code,item.id)||refIsi;
+        c+=(r.hiCrt||0); p+=(r.hiPcs||0);
+        tp+=(r.hiCrt||0)*isi+(r.hiPcs||0);
+      });
+      if(refIsi>0) return {crt:Math.floor(tp/refIsi),pcs:tp%refIsi};
+      return {crt:c,pcs:p};
+    };
+    const hiCP =aggCP(hiReps);
+    const mtdCP=aggCP(mtdReps);
+    const pakaiCrt=totalCrt>0||hiCP.crt>0||hiCP.pcs>0||mtdCP.crt>0||mtdCP.pcs>0;
+
+    msg+=`\n${item.name}\n`;
+    msg+=`${sep2}\n`;
+    msg+=`- Target  : ${totalTarget.toLocaleString('id-ID')} tk\n`;
+    if(totalRp>0)  msg+=`- Target  : Rp ${fmtRp(totalRp)}\n`;
+    if(totalCrt>0) msg+=`- Target  : ${totalCrt.toLocaleString('id-ID')} crt\n`;
+    msg+=`- Hi      : ${hi.toLocaleString('id-ID')} tk\n`;
+    msg+=`- Hi      : Rp ${fmtRp(hiRp)}\n`;
+    if(pakaiCrt)   msg+=`- Hi      : ${fmtCP(hiCP)}\n`;
+    msg+=`- MTD     : ${mtd.toLocaleString('id-ID')} tk\n`;
+    msg+=`- MTD     : Rp ${fmtRp(mtdRp)}\n`;
+    if(pakaiCrt)   msg+=`- MTD     : ${fmtCP(mtdCP)}\n`;
+    msg+=`- ${pct}%\n`;
+    msg+=`${sep2}\n`;
+  });
+
+  msg+=`Waktu: ${new Date().toLocaleTimeString('id-ID')}`;
+
+  showModal('Ringkasan Laporan — '+fmtDate(date), msg);
+}
+
+function initSettings(){
+  document.getElementById('setSheetId').value=D.sheetId||'';
+  document.getElementById('setScriptUrl').value=D.scriptUrl||'';
+  document.getElementById('setSalesPwd').value=D.salesPwd||'salesman123';
+  document.getElementById('pwdMsg').innerHTML='';
+  document.getElementById('salesPwdMsg').innerHTML='';
+  document.getElementById('syncStatus').innerHTML='';
+}
+
+function changePwd(){
+  const o=document.getElementById('setPwdOld').value;
+  const n=document.getElementById('setPwdNew').value;
+  const c=document.getElementById('setPwdConfirm').value;
+  const el=document.getElementById('pwdMsg');
+  el.innerHTML='';
+  if(!o||!n||!c) return el.innerHTML='<div class="alert alert-err">❌ Semua field wajib diisi</div>';
+  if(o!==D.pwd)  return el.innerHTML='<div class="alert alert-err">❌ Password lama salah</div>';
+  if(n.length<4) return el.innerHTML='<div class="alert alert-err">❌ Minimal 4 karakter</div>';
+  if(n!==c)      return el.innerHTML='<div class="alert alert-err">❌ Konfirmasi tidak cocok</div>';
+  D.pwd=n;save();
+  ['setPwdOld','setPwdNew','setPwdConfirm'].forEach(id=>document.getElementById(id).value='');
+  el.innerHTML='<div class="alert alert-ok">✅ Password Supervisor berhasil diubah!</div>';
+  toast('Password Supervisor diubah!');
+  setTimeout(()=>el.innerHTML='',4000);
+}
+
+function changeSalesPwd(){
+  const p=document.getElementById('setSalesPwd').value.trim();
+  const el=document.getElementById('salesPwdMsg');
+  if(!p||p.length<4) return el.innerHTML='<div class="alert alert-err">❌ Minimal 4 karakter</div>';
+  D.salesPwd=p;save();
+  document.getElementById('defaultPwdShow').textContent=p;
+  el.innerHTML='<div class="alert alert-ok">✅ Password Salesman berhasil diubah!</div>';
+  toast('Password Salesman diubah!');
+  setTimeout(()=>el.innerHTML='',4000);
+}
+
+function saveGSheets(){
+  D.sheetId=document.getElementById('setSheetId').value.trim();
+  D.scriptUrl=document.getElementById('setScriptUrl').value.trim();
+  save();toast('Pengaturan Google Sheets disimpan!');
+}
+
+async function testKoneksi(){
+  if(!D.scriptUrl){toast('Isi Apps Script URL dulu','err');return;}
+  const el=document.getElementById('syncStatus');
+  el.innerHTML='<span style="color:var(--muted);font-size:13px">⏳ Menguji...</span>';
+  try{
+    await fetch(D.scriptUrl+(D.scriptUrl.includes('?')?'&':'?')+'action=ping',{mode:'no-cors'});
+    el.innerHTML='<div class="alert alert-ok">✅ Request terkirim. Cek Execution Log di Apps Script.</div>';
+  }catch(e){el.innerHTML='<div class="alert alert-err">❌ '+e.message+'</div>';}
+}
+
+async function syncAllNow(){
+  if(!D.scriptUrl){toast('Isi Apps Script URL dulu','err');return;}
+  const el=document.getElementById('syncStatus');
+  el.innerHTML='<span style="color:var(--muted);font-size:13px">⏳ Menyinkronkan...</span>';
+  try{
+    await postToSheets('sync_all',D);
+    el.innerHTML='<div class="alert alert-ok">✅ Sync selesai!</div>';
+    toast('Sync berhasil!');
+  }catch(e){el.innerHTML='<div class="alert alert-err">❌ '+e.message+'</div>';}
+}
+
+async function postToSheets(action,data){
+  if(!D.scriptUrl) return;
+  await fetch(D.scriptUrl,{method:'POST',mode:'no-cors',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({action,data})});
+}
+async function autoSync(){
+  if(!D.scriptUrl) return;
+  try{await postToSheets('sync_report',D);}catch(_){}
+}
+
+function getIsiFor(code,itemId){return parseFloat(D.targetsIsi?.[code+'_'+itemId])||0;}
+
+function getRefIsi(itemId){
+  for(const c of D.salesman){const v=getIsiFor(c,itemId);if(v>0)return v;}
+  return 0;
+}
+
+function normCP(crt,pcs,isi){
+  crt=parseFloat(crt)||0; pcs=parseFloat(pcs)||0;
+  if(isi>0){crt+=Math.floor(pcs/isi);pcs=pcs%isi;}
+  return {crt:crt,pcs:pcs};
+}
+
+function fmtCP(o){return '('+o.crt+'-'+o.pcs+')';}
+
+function getMyTargetCrt(itemId){return parseFloat(D.targetsCrt?.[ME.code+'_'+itemId])||0;}
+
+function getMyIsi(itemId){return getIsiFor(ME.code,itemId);}
+
+function getMTDCP(itemId,currentDate){
+  const rs=D.reports.filter(r=>
+    r.code===ME.code&&r.itemId===itemId&&
+    r.date>=(D.periodStart||'')&&r.date<currentDate
+  );
+  return {crt:rs.reduce((s,r)=>s+(r.hiCrt||0),0),pcs:rs.reduce((s,r)=>s+(r.hiPcs||0),0)};
+}
+
+function fmtRp(n){
+  return Math.round(n).toLocaleString('id-ID');
+}
+function fmtDate(d){
+  if(!d) return '-';
+  return new Date(d+'T00:00:00').toLocaleDateString('id-ID',{year:'numeric',month:'short',day:'numeric'});
+}
+function fmtDateLong(d){
+  if(!d) return '-';
+  return new Date(d+'T00:00:00').toLocaleDateString('id-ID',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+}
+
+function buildLoginSelect(){
+  const sel=document.getElementById('selCode');
+  sel.innerHTML='<option value="">-- Pilih Kode --</option>';
+  D.salesman.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;sel.appendChild(o);});
+}
+
+(function init(){
+  load();
+  buildLoginSelect();
+  const today=new Date().toISOString().split('T')[0];
+  document.getElementById('mPeriodStart').value=D.periodStart||today.slice(0,7)+'-01';
+  document.getElementById('mPeriodEnd').value=D.periodEnd||new Date(new Date().getFullYear(),new Date().getMonth()+1,0).toISOString().split('T')[0];
+  document.getElementById('mItemDate').value=today;
+})();
+</script>
+<!-- ===== TOMBOL MATA PASSWORD (lihat/sembunyikan) — otomatis untuk semua kolom password ===== -->
+<style>
+.eye-wrap{position:relative;display:block;width:100%}
+.eye-wrap > input{padding-right:48px !important;box-sizing:border-box}
+.eye-btn{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:19px;line-height:1;cursor:pointer;padding:6px 8px;opacity:.75;-webkit-tap-highlight-color:transparent}
+.eye-btn:active{opacity:1}
+</style>
+<script>
+(function(){
+  function pasang(inp){
+    if(inp.getAttribute('data-eye')) return;
+    inp.setAttribute('data-eye','1');
+    var wrap = document.createElement('span'); wrap.className = 'eye-wrap';
+    inp.parentNode.insertBefore(wrap, inp); wrap.appendChild(inp);
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'eye-btn';
+    b.setAttribute('aria-label','Lihat password'); b.textContent = '\uD83D\uDC41\uFE0F';
+    b.addEventListener('click', function(e){
+      e.preventDefault();
+      var lihat = inp.type === 'password';
+      inp.type = lihat ? 'text' : 'password';
+      b.textContent = lihat ? '\uD83D\uDE48' : '\uD83D\uDC41\uFE0F';
+      b.setAttribute('aria-label', lihat ? 'Sembunyikan password' : 'Lihat password');
+    });
+    wrap.appendChild(b);
+  }
+  function semua(){ document.querySelectorAll('input[type=password]').forEach(pasang); }
+  semua();
+  new MutationObserver(semua).observe(document.body, {childList:true, subtree:true});
+})();
+</script>
+</body>
+</html>

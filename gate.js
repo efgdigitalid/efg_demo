@@ -1,8 +1,8 @@
 /* TOKO DEMO — demo terbuka tanpa password. Ubah 4 baris di bawah ini sesuai kebutuhan. */
 var TOKO = {
   QRIS_GAMBAR : 'qris.png',                         // timpa file qris.png dengan gambar QRIS Anda
-  HARGA       : 'Rp 119.000',                                 // contoh: 'Rp 350.000' (kosong = harga tidak ditampilkan)
-  WA_NOMOR    : '6282236931867',                                 // nomor WhatsApp Anda, format 628xxxxxxxxxx (WAJIB diisi)
+  HARGA       : '',                                 // contoh: 'Rp 350.000' (kosong = harga tidak ditampilkan)
+  WA_NOMOR    : '',                                 // nomor WhatsApp Anda, format 628xxxxxxxxxx (WAJIB diisi)
   NAMA_PRODUK : 'Aplikasi Laporan Harian Sales'
 };
 var SAWER = TOKO;   // nama lama, dipakai halaman lain
@@ -74,9 +74,11 @@ var SAWER = TOKO;   // nama lama, dipakai halaman lain
   function mulai(){
     var st=document.createElement('style'); st.textContent=css; document.head.appendChild(st);
     var p=location.pathname;
-    if(/salesman|supervisor/i.test(p)){
+    if(/salesman|supervisor|collection|distribusi/i.test(p)){
       var t='MODE DEMO · data contoh, bukan data asli';
       if(/salesman/i.test(p)) t+=' · PIN: 123456 · pilih kode S001–S007';
+      if(/collection/i.test(p)) t+=' · Supervisor: SPV / demo123 · Salesman: S001–S007 / 123456';
+      if(/distribusi/i.test(p)) t+=' · Supervisor: SPV / supervisor123 · Salesman: salesman123';
       if(/supervisor/i.test(p)){ t+=' · Password: demo123'; var pi=el('passInput'); if(pi && !pi.value) pi.value='demo123'; }   // password demo sudah terisi
       var e=document.createElement('div'); e.className='demo-pill'; e.textContent=t; document.body.appendChild(e);
     }
