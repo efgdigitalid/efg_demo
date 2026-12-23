@@ -8,17 +8,23 @@ CARA PASANG (repo BARU, jangan di repo efg-salesman / efg-supervisor):
 2. Settings > Pages > Branch main > folder root > Save.
 3. Link yang dibagikan: https://USERNAME.github.io/efg-demo/
 
-YANG WAJIB ANDA GANTI
+YANG WAJIB ANDA GANTI (file gate.js, baris paling atas)
 - qris.png  -> timpa dengan gambar QRIS Anda (nama file tetap qris.png).
-- gate.js baris atas: NOMINAL (tampilan nominal), WA_NOMOR (nomor WA Anda, format 628xxxx; boleh kosong).
+- WA_NOMOR  -> nomor WhatsApp Anda, format 628xxxxxxxxxx. WAJIB, karena bukti bayar dikirim ke sini.
+- HARGA     -> contoh 'Rp 350.000' (boleh kosong, harga tidak ditampilkan).
 
-KODE AKSES
-- Bawaan: NGOPI2026. Setelah calon pembeli sawer & kirim bukti, Anda berikan kode ini.
-- Ganti kode: buka https://emn178.github.io/online-tools/sha256.html , ketik kode baru, salin hasil SHA-256
-  lalu tempel ke KODE_HASH di gate.js. (Kode ditulis HURUF BESAR saat dicek.)
+ALUR PEMBELI (demo terbuka, tanpa kode akses)
+1. Pengunjung langsung mencoba demo (Dashboard Supervisor & Form Salesman).
+2. Tombol hijau "🛒 Beli" ada di setiap halaman -> muncul QRIS + pilihan
+   "Pasang Mandiri" / "Dipasangkan Penjual".
+3. Pembeli scan & bayar, lalu ketuk "Sudah Bayar — Kirim Bukti via WhatsApp".
+   WhatsApp terbuka ke nomor Anda dengan pesan siap kirim (pilihan pemasangan,
+   kolom nama & Gmail). Pembeli melampirkan screenshot bukti bayar.
+4. Anda cek mutasi QRIS, lalu kirim link template + PANDUAN-PEMBELI.txt (mandiri)
+   atau atur jadwal video call (dipasangkan).
 
 PENTING (jujur soal batasannya)
-- Pembayaran QRIS TIDAK bisa diverifikasi otomatis oleh halaman statis. Alurnya: mereka bayar -> kirim bukti -> Anda kirim kode.
-- Orang yang paham teknis bisa membuka kodenya dan melewati gerbang. Untuk demo/penawaran ini cukup,
-  tapi untuk perlindungan penuh (verifikasi bayar otomatis) perlu layanan seperti Saweria/Trakteer/Midtrans + server.
+- Pembayaran QRIS TIDAK bisa diverifikasi otomatis oleh halaman statis. Selalu cek mutasi masuk
+  sebelum mengirim link template (bukti screenshot bisa dipalsukan).
+- Demo aman dibuka siapa saja: tidak berisi link template, kode aplikasi, atau data asli.
 - Password demo supervisor: demo123 | PIN semua salesman demo: 123456.

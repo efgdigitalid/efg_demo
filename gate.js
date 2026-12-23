@@ -1,57 +1,89 @@
-/* GERBANG SAWER — ubah 5 baris di bawah ini sesuai kebutuhan */
-var SAWER = {
-  QRIS_GAMBAR : 'qris.png',                 // ganti file qris.png dengan gambar QRIS Anda
-  NOMINAL     : 'Ngopi & Rokok',            // tulisan setelah kata "Minimal" (tampil di layar)
-  TEKS_MINIMAL: 'ngopi &amp; rokok',
-  WA_NOMOR    : '6282236931867',                         // isi nomor WA Anda format 628xxxx (kosong = tombol WA disembunyikan)
-  KODE_HASH   : 'aac88ab499e9bd729cc7357b8fc6f939f77a885cd6fc511ded0f295e9e4778e6'                  // SHA-256 dari kode akses. Kode bawaan: NGOPI2026 (lihat PANDUAN.txt cara menggantinya)
+/* TOKO DEMO — demo terbuka tanpa password. Ubah 4 baris di bawah ini sesuai kebutuhan. */
+var TOKO = {
+  QRIS_GAMBAR : 'qris.png',                         // timpa file qris.png dengan gambar QRIS Anda
+  HARGA       : '',                                 // contoh: 'Rp 350.000' (kosong = harga tidak ditampilkan)
+  WA_NOMOR    : '',                                 // nomor WhatsApp Anda, format 628xxxxxxxxxx (WAJIB diisi)
+  NAMA_PRODUK : 'Aplikasi Laporan Harian Sales'
 };
+var SAWER = TOKO;   // nama lama, dipakai halaman lain
 (function(){
-  var KEY='efg_demo_unlock_v1';
-  function terbuka(){ try{ return localStorage.getItem(KEY)===SAWER.KODE_HASH; }catch(e){ return false; } }
-  async function sha(t){ try{ var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)); return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0');}).join(''); }catch(e){ return 'x'; } }
-  var css='#sw{position:fixed;inset:0;z-index:99999;background:linear-gradient(160deg,#0f172a 0,#1e1b4b 55%,#312e81 100%);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:20px 14px;font-family:"Plus Jakarta Sans",system-ui,sans-serif}'+
-  '#sw .box{background:#fff;border-radius:24px;max-width:380px;width:100%;margin:auto;padding:26px 22px;box-shadow:0 30px 80px rgba(0,0,0,.45);text-align:center}'+
-  '#sw .tag{display:inline-block;background:#fff4d6;color:#b45309;font-size:11px;font-weight:800;letter-spacing:1.5px;padding:5px 12px;border-radius:999px}'+
-  '#sw h1{font-size:25px;font-weight:800;color:#0f172a;margin:12px 0 6px;letter-spacing:-.02em}'+
-  '#sw p{font-size:13.5px;color:#475569;line-height:1.55}'+
-  '#sw .nom{display:inline-block;margin:12px 0 4px;background:linear-gradient(135deg,#3b82f6,#6366f1);color:#fff;font-weight:800;font-size:15px;padding:8px 16px;border-radius:12px}'+
-  '#sw .qr{margin:14px auto 6px;width:230px;height:230px;border-radius:18px;border:1px solid #e5e7eb;padding:8px;background:#fff;display:flex;align-items:center;justify-content:center}'+
-  '#sw .qr img{width:100%;height:100%;object-fit:contain}'+
-  '#sw ol{text-align:left;font-size:12.5px;color:#334155;line-height:1.6;margin:12px 4px;padding-left:18px}'+
-  '#sw input{width:100%;box-sizing:border-box;border:1.5px solid #e2e8f0;background:#f8fafc;border-radius:12px;padding:12px 14px;font-size:14px;font-weight:700;text-align:center;letter-spacing:2px;outline:none;font-family:inherit;text-transform:uppercase}'+
-  '#sw input:focus{border-color:#6366f1;box-shadow:0 0 0 3px rgba(99,102,241,.18)}'+
-  '#sw button{width:100%;margin-top:10px;border:none;border-radius:12px;padding:13px;font-size:14px;font-weight:800;font-family:inherit;cursor:pointer;color:#fff;background:linear-gradient(135deg,#3b82f6,#6366f1);box-shadow:0 8px 20px rgba(79,70,229,.3)}'+
-  '#sw button.wa{background:linear-gradient(135deg,#16a34a,#22c55e);box-shadow:0 8px 20px rgba(22,163,74,.28)}'+
-  '#sw .err{color:#dc2626;font-size:12px;font-weight:700;min-height:16px;margin-top:8px}'+
-  '#sw .kecil{font-size:11px;color:#94a3b8;margin-top:12px}'+
+  var css=
+  '#beliBox{position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.72);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:18px 12px;font-family:"Plus Jakarta Sans",system-ui,sans-serif}'+
+  '#beliBox.buka{display:flex}'+
+  '#beliBox .box{position:relative;background:#fff;border-radius:24px;max-width:390px;width:100%;margin:auto;padding:24px 20px;box-shadow:0 30px 80px rgba(0,0,0,.45);text-align:center;color:#0f172a}'+
+  '#beliBox .x{position:absolute;right:12px;top:10px;border:0;background:#f1f5f9;width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer;color:#475569}'+
+  '#beliBox .tag{display:inline-block;background:#dcfce7;color:#15803d;font-size:11px;font-weight:800;letter-spacing:1.5px;padding:5px 12px;border-radius:999px}'+
+  '#beliBox h2{font-size:22px;font-weight:800;margin:10px 0 4px;letter-spacing:-.02em}'+
+  '#beliBox p{font-size:13px;color:#475569;line-height:1.55;margin:0}'+
+  '#beliBox .harga{display:inline-block;margin:10px 0 2px;background:linear-gradient(135deg,#3b82f6,#6366f1);color:#fff;font-weight:800;font-size:17px;padding:8px 18px;border-radius:12px}'+
+  '#beliBox .pil{display:flex;gap:8px;margin:14px 0 4px}'+
+  '#beliBox .pil button{flex:1;border:2px solid #e2e8f0;background:#f8fafc;border-radius:12px;padding:10px 6px;font:800 12.5px inherit;font-family:inherit;cursor:pointer;color:#334155}'+
+  '#beliBox .pil button.on{border-color:#4f46e5;background:#eef2ff;color:#3730a3}'+
+  '#beliBox .qr{margin:12px auto 4px;width:220px;height:220px;border-radius:18px;border:1px solid #e5e7eb;padding:8px;background:#fff;display:flex;align-items:center;justify-content:center}'+
+  '#beliBox .qr img{width:100%;height:100%;object-fit:contain}'+
+  '#beliBox ol{text-align:left;font-size:12.5px;color:#334155;line-height:1.65;margin:12px 2px 0;padding-left:18px}'+
+  '#beliBox .wa{display:block;width:100%;margin-top:14px;border:0;border-radius:12px;padding:14px;font:800 14px inherit;font-family:inherit;cursor:pointer;color:#fff;background:linear-gradient(135deg,#16a34a,#22c55e);box-shadow:0 8px 20px rgba(22,163,74,.28);text-decoration:none}'+
+  '#beliBox .wa.mati{background:#cbd5e1;box-shadow:none;cursor:not-allowed}'+
+  '#beliBox .kecil{font-size:11px;color:#94a3b8;margin-top:10px;line-height:1.5}'+
+  '#beliFab{position:fixed;right:14px;bottom:52px;z-index:9001;border:0;border-radius:999px;padding:12px 18px;font:800 13.5px "Plus Jakarta Sans",system-ui,sans-serif;color:#fff;background:linear-gradient(135deg,#16a34a,#22c55e);box-shadow:0 10px 24px rgba(22,163,74,.35);cursor:pointer}'+
   '.demo-pill{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:9000;background:rgba(15,23,42,.88);color:#fff;font:700 11px "Plus Jakarta Sans",system-ui,sans-serif;padding:7px 14px;border-radius:999px;backdrop-filter:blur(6px);max-width:92vw;text-align:center}';
-  function pasang(){
+  var cara='mandiri';
+  var LABEL={mandiri:'Pasang Mandiri',dipasangkan:'Dipasangkan Penjual'};
+  var LANJUT={mandiri:'Penjual mengirim <b>link template</b> &amp; <b>panduan pemasangan</b> lewat WhatsApp.',
+              dipasangkan:'Penjual menghubungi Anda untuk <b>jadwal pemasangan</b> lewat video call (±15 menit).'};
+  function el(id){ return document.getElementById(id); }
+  function teksWA(){
+    return 'Halo, saya sudah membayar '+TOKO.NAMA_PRODUK+' via QRIS'+(TOKO.HARGA?' sebesar '+TOKO.HARGA:'')+'.\n'+
+      'Pilihan pemasangan: '+LABEL[cara]+'.\n'+'Bukti pembayaran saya lampirkan.\n\n'+
+      'Nama: \nGmail untuk aplikasi: ';
+  }
+  function segarkan(){
+    ['mandiri','dipasangkan'].forEach(function(k){ var b=el('beliCara_'+k); if(b) b.classList.toggle('on',k===cara); });
+    el('beliLanjut').innerHTML=LANJUT[cara];
+    var a=el('beliWa');
+    if(TOKO.WA_NOMOR){ a.href='https://wa.me/'+String(TOKO.WA_NOMOR).replace(/\D/g,'')+'?text='+encodeURIComponent(teksWA()); a.classList.remove('mati'); }
+    else { a.removeAttribute('href'); a.classList.add('mati'); }
+  }
+  function pasangModal(){
+    if(el('beliBox')) return;
+    var d=document.createElement('div'); d.id='beliBox';
+    d.innerHTML='<div class="box"><button class="x" id="beliTutup" aria-label="Tutup">×</button><span class="tag">BELI APLIKASI</span>'+
+      '<h2>'+TOKO.NAMA_PRODUK+'</h2><p>Aplikasi berjalan di Google Sheet milik Anda sendiri. Data Anda terpisah dan aman.</p>'+
+      (TOKO.HARGA?'<div class="harga">'+TOKO.HARGA+'</div>':'')+
+      '<div class="pil"><button type="button" id="beliCara_mandiri">🛠️ Pasang Mandiri</button><button type="button" id="beliCara_dipasangkan">🤝 Dipasangkan Penjual</button></div>'+
+      '<div class="qr"><img src="'+TOKO.QRIS_GAMBAR+'" alt="QRIS pembayaran"></div>'+
+      '<ol><li>Scan QRIS di atas dengan m-banking / e-wallet, lalu bayar'+(TOKO.HARGA?' <b>'+TOKO.HARGA+'</b>':'')+'.</li>'+
+      '<li>Simpan <b>screenshot bukti bayar</b>.</li>'+
+      '<li>Ketuk tombol hijau di bawah, kirim bukti bayar di WhatsApp.</li>'+
+      '<li id="beliLanjut"></li></ol>'+
+      '<a class="wa" id="beliWa" target="_blank" rel="noopener">💬 Sudah Bayar — Kirim Bukti via WhatsApp</a>'+
+      (TOKO.WA_NOMOR?'':'<div class="kecil" style="color:#dc2626">Nomor WhatsApp penjual belum diatur (isi WA_NOMOR di gate.js).</div>')+
+      '<div class="kecil">Pembayaran dicek manual oleh penjual setelah bukti diterima.</div></div>';
+    document.body.appendChild(d);
+    el('beliTutup').onclick=tutup;
+    d.addEventListener('click',function(e){ if(e.target===d) tutup(); });
+    el('beliCara_mandiri').onclick=function(){ cara='mandiri'; segarkan(); };
+    el('beliCara_dipasangkan').onclick=function(){ cara='dipasangkan'; segarkan(); };
+  }
+  function tutup(){ var d=el('beliBox'); if(d) d.classList.remove('buka'); document.documentElement.style.overflow=''; }
+  window.BELI=function(k){
+    pasangModal(); if(k==='mandiri'||k==='dipasangkan') cara=k; segarkan();
+    el('beliBox').classList.add('buka'); document.documentElement.style.overflow='hidden';
+    var b=el('beliBox'); b.scrollTop=0;
+  };
+  function mulai(){
     var st=document.createElement('style'); st.textContent=css; document.head.appendChild(st);
-    var wa = SAWER.WA_NOMOR ? '<button class="wa" id="swWa">💬 Kirim Bukti Sawer via WhatsApp</button>' : '';
-    var d=document.createElement('div'); d.id='sw';
-    d.innerHTML='<div class="box"><span class="tag">AKSES DEMO</span><h1>Sawer Dulu Ya 🙏</h1>'+
-      '<p>Aplikasi ini dibuat dengan kerja keras. Untuk membuka demo, sawer dulu lewat <b>QRIS</b>, minimal '+SAWER.TEKS_MINIMAL+'.</p>'+
-      '<div class="nom">Minimal '+SAWER.NOMINAL+'</div>'+
-      '<div class="qr"><img src="'+SAWER.QRIS_GAMBAR+'" alt="QRIS"></div>'+
-      '<ol><li>Scan QRIS di atas dengan m-banking / e-wallet.</li><li>Kirim bukti sawer ke penjual.</li><li>Masukkan <b>kode akses</b> yang diberikan.</li></ol>'+wa+
-      '<input id="swKode" placeholder="KODE AKSES" autocomplete="off"><button id="swBtn">Buka Demo</button><div class="err" id="swErr"></div>'+
-      '<div class="kecil">Data di demo adalah data contoh &amp; tidak terhubung ke data asli siapa pun.</div></div>';
-    document.body.appendChild(d); document.documentElement.style.overflow='hidden';
-    async function coba(){ var v=document.getElementById('swKode').value.trim().toUpperCase(); var h=await sha(v);
-      if(h===SAWER.KODE_HASH){ try{localStorage.setItem(KEY,h);}catch(e){} d.remove(); document.documentElement.style.overflow=''; pill(); }
-      else document.getElementById('swErr').textContent='Kode akses salah. Sawer dulu & minta kodenya ya.'; }
-    document.getElementById('swBtn').onclick=coba;
-    document.getElementById('swKode').addEventListener('keydown',function(e){ if(e.key==='Enter') coba(); });
-    var b=document.getElementById('swWa'); if(b) b.onclick=function(){ window.open('https://wa.me/'+SAWER.WA_NOMOR+'?text='+encodeURIComponent('Halo, saya sudah sawer via QRIS untuk akses demo. Ini buktinya.'),'_blank'); };
+    var p=location.pathname;
+    if(/salesman|supervisor/i.test(p)){
+      var t='MODE DEMO · data contoh, bukan data asli';
+      if(/salesman/i.test(p)) t+=' · PIN: 123456 · pilih kode S001–S007';
+      if(/supervisor/i.test(p)){ t+=' · Password: demo123'; var pi=el('passInput'); if(pi && !pi.value) pi.value='demo123'; }   // password demo sudah terisi
+      var e=document.createElement('div'); e.className='demo-pill'; e.textContent=t; document.body.appendChild(e);
+    }
+    if(!document.querySelector('[data-tanpa-fab]')){
+      var f=document.createElement('button'); f.id='beliFab'; f.type='button'; f.textContent='🛒 Beli'; f.onclick=function(){ window.BELI(); };
+      document.body.appendChild(f);
+    }
   }
-  function pill(){
-    var p=location.pathname, t='MODE DEMO · data contoh, bukan data asli';
-    if(/salesman/i.test(p)) t+=' · PIN: 123456 · pilih kode S001–S007';
-    if(/supervisor/i.test(p)) t+=' · Password: demo123';
-    var e=document.createElement('div'); e.className='demo-pill'; e.textContent=t; document.body.appendChild(e);
-    if(!document.getElementById('swCss')){ var st=document.createElement('style'); st.id='swCss'; st.textContent=css; document.head.appendChild(st); }
-  }
-  function mulai(){ if(terbuka()) pill(); else pasang(); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',mulai); else mulai();
 })();
