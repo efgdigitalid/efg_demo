@@ -2,7 +2,7 @@
 var TOKO = {
   QRIS_GAMBAR : 'qris.png',                         // timpa file qris.png dengan gambar QRIS Anda
   HARGA       : 'Rp 119.000',                                 // contoh: 'Rp 350.000' (kosong = harga tidak ditampilkan)
-  WA_NOMOR    : '',                                 // nomor WhatsApp Anda, format 628xxxxxxxxxx (WAJIB diisi)
+  WA_NOMOR    : '6282236931867',                                 // nomor WhatsApp Anda, format 628xxxxxxxxxx (WAJIB diisi)
   NAMA_PRODUK : 'Aplikasi Laporan Harian Sales',
   STAT_URL    : ''                                  // URL /exec Server Lisensi (EFG LISENSI) untuk hitung pengunjung (kosong = tidak dihitung)
 };
